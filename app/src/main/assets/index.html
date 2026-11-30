@@ -1,0 +1,1515 @@
+DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#062152" />
+  <title>JosimHisab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: #edf5fc; color: #1e293b; min-height: 100vh; transition: background 0.2s, color 0.2s; }
+    .hidden { display: none !important; }
+
+    .otp-toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 390px; background: #0f172a; color: #fff; padding: 13px 16px; border-radius: 14px; box-shadow: 0 12px 28px rgba(0,0,0,0.35); z-index: 9999; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #22c55e; }
+    .otp-toast-code { font-size: 20px; font-weight: 700; color: #4ade80; letter-spacing: 2.5px; }
+    .app-toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); width: max-content; min-width: 220px; background: #0b2963; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 9500; text-align: center; box-shadow: 0 10px 24px rgba(0,0,0,0.28); border: 1px solid #17d4ce; }
+
+    /* LOGIN VIEW */
+    #loginView { position: relative; min-height: 100vh; min-height: 100dvh; width: 100%; background: linear-gradient(180deg, #062152 0%, #072863 45%, #007ea8 80%, #00b8c9 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px 16px 30px; overflow: hidden; }
+    .wave-bg-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 200px; pointer-events: none; z-index: 0; }
+    .login-wrapper { position: relative; z-index: 2; width: 100%; max-width: 410px; display: flex; flex-direction: column; align-items: center; }
+    .wave-bg-top-anchored { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); width: 100vw; min-width: 100%; height: 290px; pointer-events: none; z-index: 0; }
+    .brand-header { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 52px; }
+    .brand-logo-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .brand-logo-icon { width: 54px; height: 44px; flex-shrink: 0; }
+    .brand-logo-text { font-size: 32px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.05; color: #ffffff; }
+    .brand-logo-text span { color: #20e3ea; }
+    .brand-tagline { margin-top: 4px; font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,0.94); letter-spacing: 0.2px; }
+
+    .login-card { position: relative; z-index: 2; width: 100%; background: #ffffff; border-radius: 34px; padding: 46px 24px 28px; box-shadow: 0 20px 50px rgba(4, 24, 65, 0.28); text-align: center; }
+    .card-avatar-badge { position: absolute; top: -39px; left: 50%; transform: translateX(-50%); width: 78px; height: 78px; border-radius: 50%; background: #ffffff; border: 3.5px solid #16d9d9; box-shadow: 0 6px 18px rgba(0, 120, 160, 0.22); display: flex; align-items: center; justify-content: center; }
+    .card-avatar-badge svg { width: 40px; height: 40px; fill: #0b2963; }
+    .card-title { font-size: 24px; font-weight: 800; color: #0b2963; margin-bottom: 6px; letter-spacing: -0.2px; }
+    .card-subtitle { font-size: 13.5px; color: #475569; font-weight: 500; line-height: 1.4; margin-bottom: 8px; }
+    .subtitle-accent-line { width: 112px; height: 3px; background: #17d4ce; border-radius: 99px; margin: 0 auto 22px; }
+
+    .login-error { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; padding: 9px 13px; border-radius: 12px; font-size: 13px; font-weight: 500; margin-bottom: 14px; width: 100%; line-height: 1.4; text-align: left; }
+    .login-success { color: #166534; background: #dcfce7; border: 1px solid #bbf7d0; padding: 9px 13px; border-radius: 12px; font-size: 13px; font-weight: 500; margin-bottom: 14px; width: 100%; line-height: 1.4; text-align: left; }
+    #loginForm { width: 100%; display: flex; flex-direction: column; }
+    .ref-input-box { width: 100%; height: 52px; background: #f2f5fb; border: 1.3px solid #c5d5eb; border-radius: 13px; display: flex; align-items: center; padding: 0 15px; gap: 12px; margin-bottom: 14px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .ref-input-box:focus-within { border-color: #0b8fd6; background: #ffffff; box-shadow: 0 0 0 3px rgba(11, 143, 214, 0.12); }
+    .ref-input-icon { width: 22px; height: 22px; color: #0b2963; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ref-input-box input { width: 100%; height: 100%; border: none; outline: none; background: transparent; font-size: 15px; font-weight: 500; color: #0f172a; }
+    .ref-input-box input::placeholder { color: #64748b; font-weight: 400; }
+    .ref-eye-btn { background: none; border: none; color: #0b2963; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; opacity: 0.85; }
+    .login-options-row { width: 100%; display: flex; justify-content: space-between; align-items: center; margin: 2px 0 18px; font-size: 13.5px; }
+    .remember-check-label { display: inline-flex; align-items: center; gap: 8px; color: #1e293b; font-weight: 500; cursor: pointer; user-select: none; }
+    .remember-check-label input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 19px; height: 19px; border: 1.8px solid #0b2963; border-radius: 5px; background: #ffffff; cursor: pointer; position: relative; flex-shrink: 0; }
+    .remember-check-label input[type="checkbox"]:checked { background: #0b2963; border-color: #0b2963; }
+    .remember-check-label input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 5px; top: 1.5px; width: 5px; height: 10px; border: solid #ffffff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .forgot-teal-link { background: none; border: none; color: #0cb5b0; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .btn-gradient-login { width: 100%; height: 52px; border-radius: 999px; border: none; background: linear-gradient(90deg, #007ae5 0%, #00b0cc 55%, #00d2ae 100%); color: #ffffff; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 22px rgba(0, 145, 200, 0.34); }
+    .card-bottom-prompt { margin-top: 22px; font-size: 14.5px; color: #1e293b; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .btn-create-link { background: none; border: none; color: #0cb5b0; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+
+    @media (max-width: 380px) {
+      .brand-header { margin-bottom: 46px; }
+      .brand-logo-text { font-size: 28px; }
+      .wave-bg-top-anchored { top: 46px; }
+      .login-card { padding: 44px 18px 24px; border-radius: 30px; }
+      .card-title { font-size: 21px; }
+      .card-subtitle { font-size: 12.5px; }
+      .ref-input-box { height: 48px; }
+      .btn-gradient-login { height: 48px; font-size: 16px; }
+    }
+
+    /* APP VIEW */
+    .eye-btn { background: none; border: none; color: #ffffff; cursor: pointer; font-size: 15px; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .eye-btn.dark { color: #475569; }
+    #appView { min-height: 100vh; padding-bottom: 92px; background: #edf5fc; }
+    .app-header { background: #062152; color: #fff; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; position: sticky; top: 0; z-index: 50; min-height: 62px; border-bottom: 3px solid #17d4ce; box-shadow: 0 4px 16px rgba(6, 33, 82, 0.22); }
+    .menu-btn { justify-self: start; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; cursor: pointer; padding: 6px 8px; display: flex; }
+    .brand-title { justify-self: center; font-size: 22px; font-weight: 800; line-height: 1; text-align: center; letter-spacing: -0.3px; }
+    .brand-title span { color: #20e3ea; }
+    .logout-btn { justify-self: end; background: rgba(255,255,255,0.12); border: 1.4px solid rgba(32, 227, 234, 0.75); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .main-content { max-width: 540px; margin: 0 auto; padding: 16px 14px; }
+    .dashboard-heading { font-size: 21px; font-weight: 700; color: #0b2963; }
+    .dashboard-date { font-size: 13.5px; color: #64748b; margin: 3px 0 14px; }
+
+    .home-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .date-pill-bar { display: inline-flex; align-items: center; gap: 9px; background: #e5effb; border: 1px solid #cce0f7; border-radius: 999px; padding: 8px 14px; box-shadow: 0 3px 10px rgba(6, 33, 82, 0.06); color: #0b2963; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .sync-status-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px; background: #ffffff; border: 1px solid #dbe7f5; color: #0b2963; cursor: pointer; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+    .sync-dot.online { background: #16a34a; }
+    .sync-dot.pending { background: #f59e0b; }
+    .sync-dot.offline { background: #ef4444; }
+
+    .summary-grid, .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .summary-card, .category-card { background: #ffffff; border-radius: 20px; padding: 13px 11px 14px; box-shadow: 0 6px 18px rgba(9, 53, 114, 0.08); border: 1px solid #e1ebf7; border-left: 4.5px solid #16a34a; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.12s; }
+    .summary-card:active, .category-card:active { transform: scale(0.985); }
+    .summary-card.expense-card { border-left-color: #ef4444; }
+    .summary-card.no-click { cursor: default; border-left-color: #2563eb; }
+    .summary-card.no-click:active { transform: none; }
+
+    .card-top-row, .category-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+    .card-icon-wrap { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-label, .cat-name { flex: 1; font-size: 13.5px; font-weight: 700; color: #0b2963; line-height: 1.22; text-align: left; }
+    .dots-badge { width: 26px; height: 26px; border-radius: 50%; background: #e0f2fe; color: #0b2963; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-amount, .cat-amount { font-size: 24px; font-weight: 800; color: #15803d; text-align: center; margin: 4px 0 6px; word-break: break-word; letter-spacing: -0.3px; }
+    .card-amount.expense, .card-amount.negative, .cat-amount.expense { color: #dc2626; }
+    .card-hint, .cat-count { font-size: 11.5px; font-weight: 500; color: #124885; text-align: center; line-height: 1.3; }
+
+    @media (max-width: 360px) {
+      .summary-card, .category-card { padding: 11px 9px 12px; border-radius: 17px; }
+      .card-label, .cat-name { font-size: 12.5px; }
+      .card-amount, .cat-amount { font-size: 20px; }
+      .card-icon-wrap { width: 29px; height: 29px; }
+      .dots-badge { width: 23px; height: 23px; }
+    }
+
+    .section-card { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 5px 16px rgba(9, 53, 114, 0.06); margin-bottom: 14px; border: 1px solid #e1ebf7; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 8px; }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-info { min-width: 0; flex: 1; }
+    .tx-info h4 { font-size: 14px; color: #1e293b; margin-bottom: 2px; word-break: break-word; }
+    .tx-info p { font-size: 12px; color: #64748b; }
+    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tx-amt { font-weight: 700; font-size: 14px; }
+    .tx-amt.income { color: #16a34a; }
+    .tx-amt.expense { color: #dc2626; }
+    .btn-edit-tx { background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-del-tx { background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .bottom-nav { position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #dce8f6; border-radius: 22px; box-shadow: 0 8px 26px rgba(6, 33, 82, 0.14); display: flex; justify-content: space-around; align-items: center; height: 64px; z-index: 60; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: none; color: #475569; font-size: 12px; font-weight: 500; cursor: pointer; height: 100%; }
+    .nav-item.active { color: #0b4fb3; font-weight: 700; }
+    .nav-item svg { width: 22px; height: 22px; stroke: currentColor; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(6, 20, 50, 0.5); z-index: 90; }
+    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 268px; background: #fff; z-index: 100; display: flex; flex-direction: column; box-shadow: 4px 0 24px rgba(0,0,0,0.2); overflow-y: auto; }
+    .drawer-header { background: #062152; color: #fff; padding: 22px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #17d4ce; }
+    .drawer-avatar { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: top center; border: 2.5px solid #20e3ea; flex-shrink: 0; background: #fff; }
+    .drawer-btn { width: 100%; text-align: left; padding: 13px 18px; background: none; border: none; border-bottom: 1px solid #f1f5f9; font-size: 14.5px; color: #0f172a; font-weight: 500; cursor: pointer; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(6, 20, 50, 0.65); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 200; }
+    .modal-box { background: #fff; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; border-radius: 20px; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    .modal-header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+    .modal-title { font-size: 17px; font-weight: 700; color: #0b2963; }
+    .modal-close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: #334155; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .input-wrap-modal { position: relative; display: flex; align-items: center; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14.5px; outline: none; background: #fff; color: #0f172a; }
+    .form-control:focus { border-color: #093572; }
+    .input-wrap-modal .eye-btn { position: absolute; right: 8px; }
+    .box-add-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .box-total-banner { background: #ecfdf5; border: 1px solid #bbf7d0; color: #166534; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 12px; font-size: 14px; }
+    .box-total-banner.expense-banner { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .box-history-list { max-height: 240px; overflow-y: auto; }
+    .modal-err { background: #fee2e2; color: #b91c1c; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px; line-height: 1.4; }
+    .modal-ok { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px; line-height: 1.4; }
+    .modal-warn { background: #fef3c7; color: #92400e; padding: 9px 11px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px; line-height: 1.45; border: 1px solid #fde68a; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-primary, .btn-success, .btn-secondary, .btn-danger { border: none; padding: 11px; border-radius: 10px; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+    .btn-primary { flex: 1; background: #093572; color: #fff; }
+    .btn-secondary { flex: 1; background: #e2e8f0; color: #334155; }
+    .btn-success { width: 100%; background: #16a34a; color: #fff; }
+    .btn-danger { width: 100%; background: #dc2626; color: #fff; }
+    .filter-pills { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-pill { padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; cursor: pointer; color: #334155; font-weight: 600; }
+    .filter-pill.active { background: #093572; color: #fff; border-color: #093572; }
+
+    /* SETTINGS */
+    .settings-group-card { background: #fff; border-radius: 18px; padding: 6px 14px; box-shadow: 0 5px 16px rgba(9, 53, 114, 0.06); margin-bottom: 14px; border: 1px solid #e1ebf7; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid #f1f5f9; }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row.clickable { cursor: pointer; }
+    .setting-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .setting-ico { width: 38px; height: 38px; border-radius: 11px; background: #edf5fc; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .setting-title { font-size: 14.5px; font-weight: 700; color: #0b2963; line-height: 1.25; }
+    .setting-sub { font-size: 12px; color: #64748b; margin-top: 2px; line-height: 1.3; }
+    .setting-right { flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+    .switch { position: relative; display: inline-block; width: 48px; height: 27px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; transition: 0.25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 21px; width: 21px; left: 3px; bottom: 3px; background: white; transition: 0.25s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    .switch input:checked + .slider { background: #093572; }
+    .switch input:checked + .slider:before { transform: translateX(21px); }
+    .lang-pill-switch { display: inline-flex; background: #edf5fc; border-radius: 999px; padding: 3px; border: 1px solid #cce0f7; }
+    .lang-opt { border: none; background: transparent; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
+    .lang-opt.active { background: #062152; color: #fff; }
+    .mini-action-btn { background: #e0f2fe; color: #0369a1; border: none; border-radius: 9px; padding: 7px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .mini-action-btn.danger { background: #fee2e2; color: #dc2626; }
+
+    .year-summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .year-stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center; }
+    .year-stat-lbl { font-size: 11.5px; color: #64748b; font-weight: 600; }
+    .year-stat-val { font-size: 16px; font-weight: 800; margin-top: 3px; }
+    .month-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; cursor: pointer; }
+    .month-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .month-card-name { font-size: 14px; font-weight: 700; color: #0b2963; }
+    .month-card-nums { display: flex; justify-content: space-between; font-size: 12px; color: #475569; gap: 6px; flex-wrap: wrap; }
+
+    #lockOverlay { position: fixed; inset: 0; z-index: 9800; background: linear-gradient(180deg, #062152 0%, #093572 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .lock-card { width: 100%; max-width: 340px; background: rgba(255,255,255,0.08); border: 1px solid rgba(32, 227, 234, 0.35); border-radius: 26px; padding: 26px 20px; backdrop-filter: blur(8px); }
+    .lock-icon-circle { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 14px; background: rgba(32, 227, 234, 0.16); border: 2px solid #20e3ea; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+    .lock-pin-input { width: 100%; text-align: center; font-size: 22px; letter-spacing: 8px; font-weight: 700; padding: 11px; border-radius: 12px; border: 1.5px solid #20e3ea; background: rgba(6, 33, 82, 0.7); color: #fff; outline: none; margin: 12px 0; }
+
+    /* DARK MODE */
+    body.dark-mode { background: #0b1220; color: #e2e8f0; }
+    body.dark-mode #appView { background: #0b1220; }
+    body.dark-mode .app-header { background: #05163a; border-bottom-color: #14b8a6; }
+    body.dark-mode .date-pill-bar { background: #162238; border-color: #253657; color: #e2e8f0; }
+    body.dark-mode .date-pill-bar svg { stroke: #60a5fa; }
+    body.dark-mode .sync-status-chip { background: #162238; border-color: #253657; color: #e2e8f0; }
+    body.dark-mode .dashboard-heading, body.dark-mode .setting-title, body.dark-mode .modal-title, body.dark-mode .month-card-name { color: #f1f5f9; }
+    body.dark-mode .dashboard-date, body.dark-mode .setting-sub, body.dark-mode .card-hint, body.dark-mode .cat-count, body.dark-mode .year-stat-lbl, body.dark-mode .month-card-nums { color: #94a3b8; }
+    body.dark-mode .summary-card, body.dark-mode .category-card, body.dark-mode .section-card, body.dark-mode .settings-group-card { background: #151f33; border-color: #253552; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+    body.dark-mode .card-label, body.dark-mode .cat-name { color: #f1f5f9; }
+    body.dark-mode .dots-badge { background: #1e2d4a !important; color: #cbd5e1; }
+    body.dark-mode .card-amount { color: #4ade80; }
+    body.dark-mode .card-amount.expense, body.dark-mode .card-amount.negative, body.dark-mode .cat-amount.expense { color: #f87171; }
+    body.dark-mode .setting-row { border-bottom-color: #253552; }
+    body.dark-mode .setting-ico { background: #1e2d4a; }
+    body.dark-mode .lang-pill-switch { background: #0f172a; border-color: #253552; }
+    body.dark-mode .lang-opt { color: #94a3b8; }
+    body.dark-mode .lang-opt.active { background: #0284c7; color: #fff; }
+    body.dark-mode .switch input:checked + .slider { background: #0ea5e9; }
+    body.dark-mode .bottom-nav { background: #151f33; border-color: #253552; box-shadow: 0 8px 26px rgba(0,0,0,0.45); }
+    body.dark-mode .nav-item { color: #94a3b8; }
+    body.dark-mode .nav-item.active { color: #38bdf8; }
+    body.dark-mode .drawer { background: #111a2c; }
+    body.dark-mode .drawer-header { background: #05163a; }
+    body.dark-mode .drawer-btn { color: #e2e8f0; border-bottom-color: #1e293b; }
+    body.dark-mode .modal-box { background: #151f33; color: #f1f5f9; }
+    body.dark-mode .modal-header-bar { border-bottom-color: #253552; }
+    body.dark-mode .modal-close-x, body.dark-mode .btn-secondary { background: #253552; color: #e2e8f0; }
+    body.dark-mode .form-group label { color: #cbd5e1; }
+    body.dark-mode .form-control { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    body.dark-mode .box-add-panel, body.dark-mode .year-stat-box, body.dark-mode .month-card { background: #0f172a; border-color: #253552; }
+    body.dark-mode .tx-item { border-bottom-color: #253552; }
+    body.dark-mode .tx-info h4 { color: #f1f5f9; }
+    body.dark-mode .tx-info p { color: #94a3b8; }
+    body.dark-mode .tx-amt.income { color: #4ade80; }
+    body.dark-mode .tx-amt.expense { color: #f87171; }
+    body.dark-mode .filter-pill { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+    body.dark-mode .filter-pill.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    body.dark-mode .btn-edit-tx, body.dark-mode .mini-action-btn { background: #1e3a5f; color: #7dd3fc; }
+    body.dark-mode .btn-del-tx, body.dark-mode .mini-action-btn.danger { background: #451a22; color: #fca5a5; }
+    body.dark-mode .login-card { background: #151f33; color: #f1f5f9; }
+    body.dark-mode .card-title { color: #f1f5f9; }
+    body.dark-mode .card-subtitle { color: #94a3b8; }
+    body.dark-mode .ref-input-box { background: #0f172a; border-color: #334155; }
+    body.dark-mode .ref-input-box input { color: #f1f5f9; }
+    body.dark-mode .ref-input-icon, body.dark-mode .ref-eye-btn { color: #93c5fd; }
+    body.dark-mode .remember-check-label, body.dark-mode .card-bottom-prompt { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <div id="lockOverlay" class="hidden">
+    <div class="lock-card">
+      <div class="lock-icon-circle" id="lockIconGlyph">🔒</div>
+      <h2 id="lockTitle" style="font-size:20px; margin-bottom:6px;">JosimHisab লক করা আছে</h2>
+      <p id="lockSub" style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">চালিয়ে যেতে যাচাই করুন</p>
+      <div id="lockErr" class="modal-err hidden" style="text-align:center;"></div>
+      <button type="button" id="btnTriggerBiometric" class="btn-gradient-login hidden" style="height:46px; font-size:15px; margin-bottom:12px;" onclick="requestNativeBiometricUnlock()">
+        👆 <span id="lblBioBtn">ফিঙ্গারপ্রিন্ট দিয়ে আনলক করুন</span>
+      </button>
+      <div id="lockPinSection">
+        <input type="password" inputmode="numeric" maxlength="6" id="unlockPinInput" class="lock-pin-input" placeholder="••••" />
+        <button type="button" class="btn-primary" style="width:100%; background:#17d4ce; color:#062152; font-weight:800;" onclick="verifyPinUnlock()">
+          <span id="lblUnlockPinBtn">PIN দিয়ে খুলুন</span>
+        </button>
+      </div>
+      <button type="button" onclick="logoutFromLock()" style="margin-top:14px; background:none; border:none; color:#93c5fd; font-size:12.5px; text-decoration:underline; cursor:pointer;" id="lblLockLogout">অ্যাকাউন্ট থেকে লগআউট করুন</button>
+    </div>
+  </div>
+
+  <div id="otpToast" class="otp-toast hidden">
+    <div><div style="font-size:12px; color:#94a3b8;">JosimHisab OTP কোড</div><div id="otpToastMsg" style="font-size:12px; color:#e2e8f0;">২ মিনিট পর্যন্ত বৈধ</div></div>
+    <div id="otpToastCode" class="otp-toast-code">000000</div>
+  </div>
+  <div id="appToast" class="app-toast hidden"></div>
+
+  <!-- 1. LOGIN VIEW -->
+  <section id="loginView">
+    <svg class="wave-bg-bottom" viewBox="0 0 430 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="botTealGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#19e0dc" /><stop offset="50%" stop-color="#00b4d8" /><stop offset="100%" stop-color="#22f0e4" /></linearGradient>
+        <linearGradient id="botNavyGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00b8c9" /><stop offset="100%" stop-color="#06316e" /></linearGradient>
+      </defs>
+      <path d="M0,25 C90,115 215,135 335,88 C385,68 415,48 430,36 L430,200 L0,200 Z" fill="url(#botTealGrad)" fill-opacity="0.72" />
+      <path d="M0,70 C110,145 250,152 370,98 C400,84 418,75 430,66 L430,200 L0,200 Z" fill="#00cfd1" fill-opacity="0.6" />
+      <path d="M0,115 C130,170 280,165 430,104 L430,200 L0,200 Z" fill="url(#botNavyGrad)" fill-opacity="0.88" />
+    </svg>
+
+    <div class="login-wrapper">
+      <svg class="wave-bg-top-anchored" viewBox="0 0 430 290" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="topTealWave" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#056696" stop-opacity="0.75" /><stop offset="50%" stop-color="#00c4d4" stop-opacity="0.88" /><stop offset="100%" stop-color="#45f2e6" stop-opacity="0.96" /></linearGradient></defs>
+        <path d="M0,78 C75,52 155,100 245,74 C325,52 380,22 430,44 L430,290 L0,290 Z" fill="url(#topTealWave)" />
+        <path d="M0,122 C95,85 185,138 280,104 C355,78 395,58 430,84 L430,290 L0,290 Z" fill="#1ee8e0" fill-opacity="0.45" />
+        <path d="M0,164 C110,126 215,172 320,136 C380,116 410,110 430,124 L430,290 L0,290 Z" fill="#7cf7ee" fill-opacity="0.32" />
+      </svg>
+
+      <div class="brand-header">
+        <div class="brand-logo-row">
+          <svg class="brand-logo-icon" viewBox="0 0 64 52" fill="none">
+            <rect x="13" y="21" width="6.5" height="14" rx="1.5" fill="#18a0fb" /><rect x="22" y="13" width="6.5" height="22" rx="1.5" fill="#facc15" /><rect x="31" y="7" width="6.5" height="28" rx="1.5" fill="#4ade80" /><rect x="40" y="15" width="6.5" height="20" rx="1.5" fill="#22e3e8" />
+            <path d="M7 33C17 31 26 35 32 41C38 35 47 31 57 33V39C47 37 38 40 32 46C26 40 17 37 7 39V33Z" fill="#ffffff" />
+            <path d="M6 39.5C17 38.5 26 41.5 32 47.5C38 41.5 47 38.5 58 39.5" stroke="#20e3ea" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <div class="brand-logo-text">Josim<span>Hisab</span></div>
+        </div>
+        <div class="brand-tagline">Manage Your Accounts Easily</div>
+      </div>
+
+      <div class="login-card">
+        <div class="card-avatar-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2.5c-3.33 0-10 1.67-10 5V22h20v-2.5c0-3.33-6.67-5-10-5z"/></svg></div>
+        <h1 class="card-title">Login to Your Account</h1>
+        <p class="card-subtitle">Sign in to JosimHisab and manage your accounts easily</p>
+        <div class="subtitle-accent-line"></div>
+        <div id="loginError" class="login-error hidden"></div>
+        <div id="loginSuccess" class="login-success hidden"></div>
+
+        <form id="loginForm" onsubmit="handlePasswordLogin(event)">
+          <div class="ref-input-box">
+            <span class="ref-input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg></span>
+            <input type="text" id="loginIdentifier" placeholder="Mobile Number or Email" autocomplete="off" oninput="onIdentifierChange()" />
+          </div>
+          <div class="ref-input-box">
+            <span class="ref-input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z"/></svg></span>
+            <input type="password" id="loginPassword" placeholder="Password" autocomplete="new-password" />
+            <button type="button" class="ref-eye-btn" aria-label="Show or hide password" onclick="togglePassVisibility('loginPassword', this)">
+              <svg class="icon-eye-closed" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              <svg class="icon-eye-open hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="login-options-row">
+            <label class="remember-check-label"><input type="checkbox" id="rememberMe" checked /><span>Remember Me</span></label>
+            <button type="button" class="forgot-teal-link" onclick="openForgotModal()">Forgot Password?</button>
+          </div>
+          <button type="submit" class="btn-gradient-login">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <span>Login</span>
+          </button>
+          <div class="card-bottom-prompt"><span>Don't have an account?</span><button type="button" class="btn-create-link" onclick="openRegisterModal()">Create Account &gt;</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MAIN APP VIEW -->
+  <section id="appView" class="hidden">
+    <header class="app-header">
+      <button type="button" class="menu-btn" onclick="toggleDrawer(true)"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+      <div class="brand-title">Josim<span>Hisab</span></div>
+      <button type="button" id="headerLogoutBtn" class="logout-btn" onclick="logoutUser()">Logout</button>
+    </header>
+
+    <main id="tabHome" class="main-content">
+      <div class="home-top-row">
+        <div class="date-pill-bar" onclick="openYearlyHistoryModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b2963" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" ry="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="currentDateBn"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0b2963" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <button type="button" id="homeSyncChip" class="sync-status-chip" onclick="openBackupRestoreModal('all')"><span id="homeSyncDot" class="sync-dot"></span><span id="homeSyncText">Offline</span></button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card" onclick="openBoxModal('salary')">
+          <div class="card-top-row">
+            <div class="card-icon-wrap"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><circle cx="15" cy="11" r="4.5" fill="#facc15" stroke="#eab308" stroke-width="1.2"/><circle cx="22" cy="10" r="4.5" fill="#fde047" stroke="#eab308" stroke-width="1.2"/><rect x="5" y="13" width="24" height="17" rx="4" fill="#16a34a"/><rect x="20" y="18" width="11" height="7" rx="2.5" fill="#15803d"/><circle cx="25.5" cy="21.5" r="1.8" fill="#fde047"/></svg></div>
+            <div id="lblCardSalary" class="card-label">এই মাসের বেতন</div>
+            <span class="dots-badge" style="background:#e0f2fe;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></span>
+          </div>
+          <div id="valSalary" class="card-amount">৳ 0</div>
+          <div id="hintCardSalary" class="card-hint">তারিখসহ বেতন যোগ/দেখুন</div>
+        </div>
+
+        <div class="summary-card expense-card" onclick="openQuickExpenseModal()">
+          <div class="card-top-row">
+            <div class="card-icon-wrap"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><path d="M13 12V10C13 7.2 15.2 5 18 5C20.8 5 23 7.2 23 10V12" stroke="#b91c1c" stroke-width="2.4" stroke-linecap="round"/><path d="M7 12H29L27.5 30C27.4 31.1 26.5 32 25.4 32H10.6C9.5 32 8.6 31.1 8.5 30L7 12Z" fill="#ef4444"/><path d="M14 16C14 18.2 15.8 20 18 20C20.2 20 22 18.2 22 16" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+            <div id="lblCardExpense" class="card-label">এই মাসের খরচ</div>
+            <span class="dots-badge" style="background:#e0f2fe;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></span>
+          </div>
+          <div id="valExpense" class="card-amount expense">৳ 0</div>
+          <div id="hintCardExpense" class="card-hint">খরচ যোগ করতে চাপ দিন</div>
+        </div>
+
+        <div class="summary-card no-click">
+          <div class="card-top-row">
+            <div class="card-icon-wrap"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><rect x="6" y="22" width="5" height="9" rx="1.5" fill="#38bdf8"/><rect x="14" y="17" width="5" height="14" rx="1.5" fill="#0ea5e9"/><rect x="22" y="12" width="5" height="19" rx="1.5" fill="#0284c7"/><path d="M6 17L16 10L21 13L29 6" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 6H29V11" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div id="lblCardRem" class="card-label">অবশিষ্ট টাকা</div>
+            <span class="dots-badge" style="background:#e0f2fe;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></span>
+          </div>
+          <div id="valRemaining" class="card-amount">৳ 0</div>
+          <div id="hintCardRem" class="card-hint">আয় থেকে খরচ বাদে</div>
+        </div>
+
+        <div class="summary-card" onclick="openBoxModal('other_income')">
+          <div class="card-top-row">
+            <div class="card-icon-wrap"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><circle cx="20" cy="12" r="6.5" fill="#facc15" stroke="#eab308" stroke-width="1.3"/><text x="20" y="15" text-anchor="middle" font-size="8.5" font-weight="800" fill="#854d0e">৳</text><path d="M5 22H11V30H5V22Z" fill="#16a34a"/><path d="M11 23H22C23.7 23 25 24.3 25 26H17.5C16.7 26 16 26.7 16 27.5H27.5C29.2 27.5 30.5 28.8 30.5 30.5L11 30.5V23Z" fill="#0f172a"/></svg></div>
+            <div id="lblCardOther" class="card-label">অন্যান্য আয়</div>
+            <span class="dots-badge" style="background:#dcfce7;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></span>
+          </div>
+          <div id="valOtherIncome" class="card-amount">৳ 0</div>
+          <div id="hintCardOther" class="card-hint">তারিখসহ আয় যোগ/দেখুন</div>
+        </div>
+      </div>
+
+      <div id="categoryGrid" class="category-grid"></div>
+
+      <div id="loanGrid" class="category-grid">
+        <div class="category-card" style="border-left-color: #d97706;" onclick="openLoanModal('taken')">
+          <div class="category-top"><div class="card-icon-wrap" style="font-size:24px;">🤝</div><div id="lblDebtTaken" class="cat-name">আমি টাকা নিয়েছি</div><span class="dots-badge" style="background:#fef3c7;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></span></div>
+          <div id="valDebtTaken" class="cat-amount" style="color:#b45309;">৳ 0</div><div id="cntDebtTaken" class="cat-count">মোট 0 টি হিসাব</div>
+        </div>
+        <div class="category-card" style="border-left-color: #0284c7;" onclick="openLoanModal('given')">
+          <div class="category-top"><div class="card-icon-wrap" style="font-size:24px;">💸</div><div id="lblDebtGiven" class="cat-name">আমি টাকা ধার দিয়েছি</div><span class="dots-badge" style="background:#e0f2fe;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></span></div>
+          <div id="valDebtGiven" class="cat-amount" style="color:#0284c7;">৳ 0</div><div id="cntDebtGiven" class="cat-count">মোট 0 টি হিসাব</div>
+        </div>
+      </div>
+    </main>
+
+    <main id="tabReport" class="main-content hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+        <h2 id="lblReportTitle" class="dashboard-heading">লেনদেনের রিপোর্ট</h2>
+        <button type="button" class="mini-action-btn" onclick="openYearlyHistoryModal()" id="btnReportYearly">📅 বছরভিত্তিক হিসাব</button>
+      </div>
+      <p id="lblReportSub" class="dashboard-date">তারিখ অনুযায়ী সকল আয় ও খরচের তালিকা</p>
+      <div class="filter-pills">
+        <button type="button" id="fltAll" class="filter-pill active" onclick="setReportFilter('all', this)">সবগুলো</button>
+        <button type="button" id="fltIncome" class="filter-pill" onclick="setReportFilter('income', this)">আয় (+)</button>
+        <button type="button" id="fltExpense" class="filter-pill" onclick="setReportFilter('expense', this)">খরচ (-)</button>
+      </div>
+      <div id="reportList" class="section-card"></div>
+    </main>
+
+    <!-- SETTINGS MENU (All 10 Options Working) -->
+    <main id="tabSettings" class="main-content hidden">
+      <h2 id="lblSettingsTitle" class="dashboard-heading">সেটিংস ও নিরাপত্তা</h2>
+      <p id="lblSettingsSub" class="dashboard-date">অ্যাকাউন্ট, নিরাপত্তা ও ডাটা ব্যাকআপ ব্যবস্থাপনা</p>
+
+      <div class="section-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <h3 id="lblSetSec1" style="color:#0b2963; font-size:16px;">👤 অ্যাকাউন্ট তথ্য</h3>
+          <span id="setCloudUidBadge" style="font-size:11px; padding:3px 9px; border-radius:999px; background:#edf5fc; color:#0b2963; font-weight:700;">Local</span>
+        </div>
+        <p style="margin-bottom:6px; font-size:13.5px;"><span id="lblSetNameLbl">নাম</span>: <strong id="setFullName">-</strong></p>
+        <p style="margin-bottom:6px; font-size:13.5px;"><span id="lblSetPhoneLbl">মোবাইল</span>: <strong id="setPhone">-</strong></p>
+        <p style="margin-bottom:14px; font-size:13.5px;"><span id="lblSetEmailLbl">ইমেইল</span>: <strong id="setEmail">-</strong></p>
+        <button type="button" id="btnSetChangePass" class="btn-primary" style="width:100%;" onclick="openChangePasswordModal()">পাসওয়ার্ড পরিবর্তন করুন</button>
+      </div>
+
+      <div class="settings-group-card">
+        <div class="setting-row">
+          <div class="setting-left"><div class="setting-ico">🌙</div><div><div id="lblSetDark" class="setting-title">Dark Mode (ডার্ক মোড)</div><div id="subSetDark" class="setting-sub">রাতের জন্য আরামদায়ক গাঢ় থিম</div></div></div>
+          <div class="setting-right"><label class="switch"><input type="checkbox" id="toggleDarkMode" onchange="handleToggleDarkMode(this.checked)" /><span class="slider"></span></label></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-left"><div class="setting-ico">🔐</div><div><div id="lblSetFinger" class="setting-title">Fingerprint Lock</div><div id="subSetFinger" class="setting-sub">বায়োমেট্রিক ও নিরাপদ PIN নিরাপত্তা</div></div></div>
+          <div class="setting-right"><button type="button" class="mini-action-btn" onclick="openPinSetupModal()">PIN</button><label class="switch"><input type="checkbox" id="toggleBiometricLock" onchange="handleToggleBiometric(this.checked)" /><span class="slider"></span></label></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-left"><div class="setting-ico">🌐</div><div><div id="lblSetLang" class="setting-title">Language (ভাষা)</div><div id="subSetLang" class="setting-sub">বাংলা / English নির্বাচন করুন</div></div></div>
+          <div class="setting-right"><div class="lang-pill-switch"><button type="button" id="langBtnBn" class="lang-opt active" onclick="setLanguage('bn')">বাংলা</button><button type="button" id="langBtnEn" class="lang-opt" onclick="setLanguage('en')">English</button></div></div>
+        </div>
+        <div class="setting-row clickable" onclick="openYearlyHistoryModal()">
+          <div class="setting-left"><div class="setting-ico">📅</div><div><div id="lblSetYearHist" class="setting-title">Previous Year History</div><div id="subSetYearHist" class="setting-sub">২০২৪, ২০২৫, ২০২৬ ও সব বছরের হিসাব</div></div></div>
+          <div class="setting-right"><button type="button" class="mini-action-btn" id="btnOpenYearHist">দেখুন &gt;</button></div>
+        </div>
+      </div>
+
+      <div class="settings-group-card">
+        <div class="setting-row clickable" onclick="openBackupRestoreModal('cloud')">
+          <div class="setting-left"><div class="setting-ico">☁️</div><div><div id="lblSetOnlineBackup" class="setting-title">Online Backup</div><div id="subSetOnlineBackup" class="setting-sub">Firebase ক্লাউড স্ট্যাটাস ও সেটআপ</div></div></div>
+          <div class="setting-right"><button type="button" class="mini-action-btn" onclick="event.stopPropagation(); syncWithCloud(true);">Sync</button></div>
+        </div>
+        <div class="setting-row clickable" onclick="openBackupRestoreModal('local')">
+          <div class="setting-left"><div class="setting-ico">💾</div><div><div id="lblSetOfflineStore" class="setting-title">Offline Storage</div><div id="subSetOfflineStore" class="setting-sub">লোকাল ডাটাবেস তথ্য...</div></div></div>
+          <div class="setting-right"><button type="button" class="mini-action-btn" onclick="event.stopPropagation(); exportLocalJsonBackup();">JSON</button></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-left"><div class="setting-ico">🔄</div><div><div id="lblSetAutoSync" class="setting-title">Automatic Data Sync</div><div id="subSetAutoSync" class="setting-sub">ইন্টারনেট থাকলে অটো ক্লাউড সিঙ্ক</div></div></div>
+          <div class="setting-right"><label class="switch"><input type="checkbox" id="toggleAutoSync" onchange="handleToggleAutoSync(this.checked)" /><span class="slider"></span></label></div>
+        </div>
+        <div class="setting-row clickable" onclick="openBackupRestoreModal('all')">
+          <div class="setting-left"><div class="setting-ico">🛡️</div><div><div id="lblSetBackupRestore" class="setting-title">Backup &amp; Restore</div><div id="subSetBackupRestore" class="setting-sub">ক্লাউড ও ফাইল ব্যাকআপ পুনরুদ্ধার</div></div></div>
+          <div class="setting-right"><button type="button" class="mini-action-btn" id="btnOpenBackupModal">খুলুন &gt;</button></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 id="lblSetResetTitle" style="margin-bottom:8px; color:#dc2626; font-size:16px;">⚠️ অ্যাকাউন্ট হিসাব রিসেট</h3>
+        <p id="lblSetResetSub" style="color:#64748b; font-size:13.5px; margin-bottom:14px;">সব হিসাব শূন্য (0) করতে নিচের বাটনে চাপ দিন।</p>
+        <button type="button" id="btnResetAll" class="btn-danger" onclick="openResetConfirmModal()">সব হিসাব মুছে রিসেট করুন</button>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" /></svg><span id="navHome">হোম</span></button>
+      <button type="button" class="nav-item" onclick="openQuickExpenseModal()"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg><span id="navAdd">নতুন হিসাব</span></button>
+      <button type="button" class="nav-item" data-tab="report" onclick="switchTab('report')"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg><span id="navReport">রিপোর্ট</span></button>
+      <button type="button" class="nav-item" data-tab="settings" onclick="switchTab('settings')"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg><span id="navSettings">সেটিংস</span></button>
+    </nav>
+  </section>
+
+  <!-- 3. DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
+  <aside id="sideDrawer" class="drawer hidden">
+    <div class="drawer-header"><img src="profile.jpg" alt="Profile" class="drawer-avatar" /><div style="min-width:0;"><h3 style="font-weight:800;">Josim<span style="color:#20e3ea;">Hisab</span></h3><p id="drawerUserLabel" style="font-size:13px; opacity:0.92; margin-top:4px; word-break:break-word;"></p></div></div>
+    <button type="button" id="drwHome" class="drawer-btn" onclick="switchTab('home'); toggleDrawer(false);">🏠 হোম ড্যাশবোর্ড</button>
+    <button type="button" id="drwSalary" class="drawer-btn" onclick="toggleDrawer(false); openBoxModal('salary');">💰 বেতন যোগ / দেখুন</button>
+    <button type="button" id="drwOther" class="drawer-btn" onclick="toggleDrawer(false); openBoxModal('other_income');">💵 অন্যান্য আয় যোগ / দেখুন</button>
+    <button type="button" id="drwAddExp" class="drawer-btn" onclick="toggleDrawer(false); openQuickExpenseModal();">➖ নতুন খরচ যোগ করুন</button>
+    <button type="button" id="drwReport" class="drawer-btn" onclick="switchTab('report'); toggleDrawer(false);">📊 লেনদেনের রিপোর্ট</button>
+    <button type="button" id="drwYearly" class="drawer-btn" onclick="toggleDrawer(false); openYearlyHistoryModal();">📅 আগের বছরের হিসাব</button>
+    <button type="button" id="drwBackup" class="drawer-btn" onclick="toggleDrawer(false); openBackupRestoreModal('all');">☁️ ব্যাকআপ ও সিঙ্ক</button>
+    <button type="button" id="drwSettings" class="drawer-btn" onclick="switchTab('settings'); toggleDrawer(false);">⚙️ সেটিংস</button>
+    <button type="button" id="drwLogout" class="drawer-btn" style="color:#dc2626; font-weight:600;" onclick="toggleDrawer(false); logoutUser();">🚪 লগআউট</button>
+  </aside>
+
+  <!-- 4. MODALS -->
+  <div id="registerModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'registerModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div class="modal-title">নতুন অ্যাকাউন্ট খুলুন</div><button type="button" class="modal-close-x" onclick="closeModal('registerModal')">&times;</button></div>
+      <div id="regError" class="modal-err hidden"></div>
+      <form onsubmit="handleRegister(event)">
+        <div class="form-group"><label>আপনার নাম</label><input type="text" id="regName" class="form-control" placeholder="যেমন: জসিম উদ্দিন" required /></div>
+        <div class="filter-pills" style="margin-bottom:12px;"><button type="button" id="regModePhoneBtn" class="filter-pill active" style="flex:1; text-align:center;" onclick="setRegisterMode('phone')">📱 মোবাইল নাম্বার</button><button type="button" id="regModeEmailBtn" class="filter-pill" style="flex:1; text-align:center;" onclick="setRegisterMode('email')">✉️ ইমেইল</button></div>
+        <div id="regPhoneGroup" class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="regPhone" class="form-control" placeholder="01XXXXXXXXX" /></div>
+        <div id="regEmailGroup" class="form-group hidden"><label>ইমেইল</label><input type="email" id="regEmail" class="form-control" placeholder="example@gmail.com" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><div class="input-wrap-modal"><input type="password" id="regPass" class="form-control" placeholder="কমপক্ষে ৪ অক্ষর" required /><button type="button" class="eye-btn dark" onclick="togglePassVisibility('regPass', this)">👁️</button></div></div>
+        <div class="form-group"><label>পুনরায় পাসওয়ার্ড দিন</label><div class="input-wrap-modal"><input type="password" id="regPassConfirm" class="form-control" placeholder="আবার পাসওয়ার্ড দিন" required /><button type="button" class="eye-btn dark" onclick="togglePassVisibility('regPassConfirm', this)">👁️</button></div></div>
+        <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal('registerModal')">বাতিল</button><button type="submit" class="btn-primary">অ্যাকাউন্ট খুলুন</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="forgotModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'forgotModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div class="modal-title">পাসওয়ার্ড রিসেট</div><button type="button" class="modal-close-x" onclick="closeModal('forgotModal')">&times;</button></div>
+      <div id="forgotError" class="modal-err hidden"></div><div id="forgotSuccess" class="modal-ok hidden"></div>
+      <div id="forgotStep1"><div class="form-group"><label>রেজিস্টার্ড ইমেইল বা মোবাইল নাম্বার</label><input type="text" id="forgotIdentifier" class="form-control" placeholder="Email or Number" /></div><button type="button" class="btn-primary" style="width:100%;" onclick="sendForgotOtp()">OTP পাঠান</button></div>
+      <form id="forgotStep2" class="hidden" onsubmit="handleForgotReset(event)">
+        <div class="form-group"><label>৬ ডিজিটের OTP কোড</label><input type="number" id="forgotOtpCode" class="form-control" placeholder="OTP কোড লিখুন" required /></div>
+        <div class="form-group"><label>নতুন পাসওয়ার্ড</label><div class="input-wrap-modal"><input type="password" id="forgotNewPass" class="form-control" placeholder="নতুন পাসওয়ার্ড" required /><button type="button" class="eye-btn dark" onclick="togglePassVisibility('forgotNewPass', this)">👁️</button></div></div>
+        <div class="form-group"><label>পুনরায় নতুন পাসওয়ার্ড</label><div class="input-wrap-modal"><input type="password" id="forgotNewPassConfirm" class="form-control" placeholder="আবার পাসওয়ার্ড দিন" required /><button type="button" class="eye-btn dark" onclick="togglePassVisibility('forgotNewPassConfirm', this)">👁️</button></div></div>
+        <div class="modal-actions"><button type="button" class="btn-secondary" onclick="sendForgotOtp()">পুনরায় OTP</button><button type="submit" class="btn-primary">পাসওয়ার্ড সেট করুন</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="boxModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'boxModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div id="boxModalTitle" class="modal-title">হিসাব</div><button type="button" class="modal-close-x" onclick="closeModal('boxModal')">&times;</button></div>
+      <div id="boxTotalBanner" class="box-total-banner"><span id="lblBoxTotal">মোট (এই মাস):</span><span id="boxTotalAmt">৳ 0</span></div>
+      <div id="boxError" class="modal-err hidden"></div>
+      <form class="box-add-panel" onsubmit="handleBoxAdd(event)">
+        <div class="form-group"><label id="lblBoxAmt">টাকার পরিমাণ (৳)</label><input type="number" id="boxAmount" class="form-control" placeholder="500" min="1" step="any" required /></div>
+        <div class="form-group"><label id="lblBoxNote">বিবরণ (ঐচ্ছিক)</label><input type="text" id="boxNote" class="form-control" placeholder="..." /></div>
+        <div class="form-group"><label id="lblBoxDate">তারিখ</label><input type="date" id="boxDate" class="form-control" required /></div>
+        <button type="submit" id="btnBoxAdd" class="btn-success">যোগ করুন</button>
+      </form>
+      <div id="lblBoxHist" style="font-size:13px; font-weight:700; color:#64748b; margin-bottom:6px;">পূর্বের তালিকা</div>
+      <div id="boxHistoryList" class="box-history-list"></div>
+    </div>
+  </div>
+
+  <div id="loanModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'loanModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div id="loanModalTitle" class="modal-title">ধারের হিসাব</div><button type="button" class="modal-close-x" onclick="closeModal('loanModal')">&times;</button></div>
+      <div id="loanTotalBanner" class="box-total-banner"><span id="loanTotalLabel">মোট:</span><span id="loanTotalAmt">৳ 0</span></div>
+      <div id="loanError" class="modal-err hidden"></div>
+      <form class="box-add-panel" onsubmit="handleLoanAdd(event)">
+        <div class="form-group"><label id="loanPersonLabel">কার নাম</label><input type="text" id="loanPerson" class="form-control" placeholder="..." required /></div>
+        <div class="form-group"><label id="lblLoanAmt">টাকার পরিমাণ (৳)</label><input type="number" id="loanAmount" class="form-control" placeholder="500" min="1" step="any" required /></div>
+        <div class="form-group"><label id="lblLoanNote">বিবরণ (ঐচ্ছিক)</label><input type="text" id="loanNote" class="form-control" placeholder="..." /></div>
+        <div class="form-group"><label id="lblLoanDate">তারিখ</label><input type="date" id="loanDate" class="form-control" required /></div>
+        <button type="submit" id="btnLoanAdd" class="btn-success">যোগ করুন</button>
+      </form>
+      <div id="lblLoanHist" style="font-size:13px; font-weight:700; color:#64748b; margin-bottom:6px;">পূর্বের তালিকা</div>
+      <div id="loanHistoryList" class="box-history-list"></div>
+    </div>
+  </div>
+
+  <div id="quickExpenseModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'quickExpenseModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div id="lblQExpTitle" class="modal-title">নতুন খরচ যোগ করুন</div><button type="button" class="modal-close-x" onclick="closeModal('quickExpenseModal')">&times;</button></div>
+      <div id="quickExpError" class="modal-err hidden"></div>
+      <form onsubmit="handleQuickExpenseAdd(event)">
+        <div class="form-group"><label id="lblQExpCat">খরচের খাত</label><select id="quickExpCategory" class="form-control"></select></div>
+        <div class="form-group"><label id="lblQExpAmt">টাকার পরিমাণ (৳)</label><input type="number" id="quickExpAmount" class="form-control" placeholder="250" min="1" step="any" required /></div>
+        <div class="form-group"><label id="lblQExpNote">বিবরণ (ঐচ্ছিক)</label><input type="text" id="quickExpNote" class="form-control" placeholder="..." /></div>
+        <div class="form-group"><label id="lblQExpDate">তারিখ</label><input type="date" id="quickExpDate" class="form-control" required /></div>
+        <div class="modal-actions"><button type="button" id="btnQExpCancel" class="btn-secondary" onclick="closeModal('quickExpenseModal')">বাতিল</button><button type="submit" id="btnQExpSave" class="btn-primary">সেভ করুন</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="editTxModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'editTxModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div id="lblEditTxTitle" class="modal-title">হিসাব বিস্তারিত ও সম্পাদনা</div><button type="button" class="modal-close-x" onclick="closeModal('editTxModal')">&times;</button></div>
+      <div id="editTxError" class="modal-err hidden"></div>
+      <form onsubmit="handleEditTxSave(event)">
+        <input type="hidden" id="editTxId" />
+        <div class="form-group"><label id="lblEditTxKind">ধরন</label><select id="editTxKind" class="form-control" onchange="onEditTxKindChange()"><option value="expense">খরচ</option><option value="salary">বেতন</option><option value="other_income">অন্যান্য আয়</option></select></div>
+        <div class="form-group" id="editTxCatGroup"><label id="lblEditTxCat">খরচের খাত</label><select id="editTxCategory" class="form-control"></select></div>
+        <div class="form-group"><label id="lblEditTxAmt">টাকার পরিমাণ (৳)</label><input type="number" id="editTxAmount" class="form-control" min="1" step="any" required /></div>
+        <div class="form-group"><label id="lblEditTxNote">বিবরণ</label><input type="text" id="editTxNote" class="form-control" required /></div>
+        <div class="form-group"><label id="lblEditTxDate">তারিখ</label><input type="date" id="editTxDate" class="form-control" required /></div>
+        <div id="editTxMetaInfo" style="font-size:11.5px; color:#64748b; margin-bottom:8px;"></div>
+        <div class="modal-actions"><button type="button" id="btnEditTxCancel" class="btn-secondary" onclick="closeModal('editTxModal')">বাতিল</button><button type="submit" id="btnEditTxSave" class="btn-primary">আপডেট করুন</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="editLoanModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'editLoanModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div id="lblEditLoanTitle" class="modal-title">ধারের হিসাব সম্পাদনা</div><button type="button" class="modal-close-x" onclick="closeModal('editLoanModal')">&times;</button></div>
+      <div id="editLoanError" class="modal-err hidden"></div>
+      <form onsubmit="handleEditLoanSave(event)">
+        <input type="hidden" id="editLoanId" />
+        <div class="form-group"><label id="lblEditLoanPerson">ব্যক্তির নাম</label><input type="text" id="editLoanPerson" class="form-control" required /></div>
+        <div class="form-group"><label id="lblEditLoanAmt">টাকার পরিমাণ (৳)</label><input type="number" id="editLoanAmount" class="form-control" min="1" step="any" required /></div>
+        <div class="form-group"><label id="lblEditLoanNote">বিবরণ</label><input type="text" id="editLoanNote" class="form-control" /></div>
+        <div class="form-group"><label id="lblEditLoanDate">তারিখ</label><input type="date" id="editLoanDate" class="form-control" required /></div>
+        <div class="modal-actions"><button type="button" id="btnEditLoanCancel" class="btn-secondary" onclick="closeModal('editLoanModal')">বাতিল</button><button type="submit" id="btnEditLoanSave" class="btn-primary">আপডেট করুন</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="yearlyHistoryModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'yearlyHistoryModal')">
+    <div class="modal-box" style="max-width:450px;">
+      <div class="modal-header-bar"><div id="lblYearlyTitle" class="modal-title">📅 আগের বছরের হিসাব</div><button type="button" class="modal-close-x" onclick="closeModal('yearlyHistoryModal')">&times;</button></div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <label id="lblSelectYear" for="yearPickerSelect" style="font-size:13px; font-weight:700; white-space:nowrap;">বছর নির্বাচন:</label>
+        <select id="yearPickerSelect" class="form-control" style="padding:8px 10px; font-weight:700;" onchange="onYearSelected()"></select>
+      </div>
+      <div class="filter-pills" style="margin-bottom:12px;">
+        <button type="button" id="yhTabMonths" class="filter-pill active" onclick="setYearlyViewTab('months')">মাসিক রিপোর্ট</button>
+        <button type="button" id="yhTabCats" class="filter-pill" onclick="setYearlyViewTab('cats')">বার্ষিক ক্যাটাগরি</button>
+      </div>
+      <div id="yearlyDynamicContent"></div>
+    </div>
+  </div>
+
+  <div id="pinSetupModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'pinSetupModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div class="modal-title">নিরাপত্তা ও PIN সেটআপ</div><button type="button" class="modal-close-x" onclick="closeModal('pinSetupModal')">&times;</button></div>
+      <div id="pinBioHardwareStatus" class="modal-warn"></div>
+      <div id="pinErr" class="modal-err hidden"></div><div id="pinOk" class="modal-ok hidden"></div>
+      <form onsubmit="handleSavePin(event)">
+        <div class="form-group"><label>নতুন ৪-৬ ডিজিটের PIN দিন</label><input type="password" inputmode="numeric" maxlength="6" id="cfgPin1" class="form-control" placeholder="1234" required /></div>
+        <div class="form-group"><label>পুনরায় PIN দিন</label><input type="password" inputmode="numeric" maxlength="6" id="cfgPin2" class="form-control" placeholder="1234" required /></div>
+        <div class="modal-actions"><button type="button" class="btn-secondary" onclick="disablePinLock()">PIN বন্ধ করুন</button><button type="submit" class="btn-primary">PIN সেভ করুন</button></div>
+      </form>
+      <button type="button" class="mini-action-btn" style="width:100%; margin-top:10px; padding:10px;" onclick="testLockScreenNow()">🔒 এখনই লক স্ক্রিন পরীক্ষা করুন</button>
+    </div>
+  </div>
+
+  <div id="backupRestoreModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'backupRestoreModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header-bar"><div class="modal-title">☁️ ব্যাকআপ, রিস্টোর ও ক্লাউড সিঙ্ক</div><button type="button" class="modal-close-x" onclick="closeModal('backupRestoreModal')">&times;</button></div>
+      <div id="brStatusBanner" class="modal-warn" style="margin-bottom:12px;"></div>
+      <div id="brErr" class="modal-err hidden"></div><div id="brOk" class="modal-ok hidden"></div>
+      <div class="box-add-panel">
+        <div style="font-size:14px; font-weight:700; margin-bottom:8px;">☁️ অনলাইন ক্লাউড ব্যাকআপ (Firebase)</div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn-primary" style="padding:9px; font-size:13px;" onclick="syncWithCloud(true)">সিঙ্ক / ব্যাকআপ নিন</button>
+          <button type="button" class="btn-secondary" style="padding:9px; font-size:13px;" onclick="restoreFromCloudPrompt()">ক্লাউড রিস্টোর</button>
+        </div>
+        <details id="firebaseConfigDetails">
+          <summary style="font-size:12.5px; font-weight:700; cursor:pointer; color:#0284c7;">⚙️ Firebase প্রজেক্ট সেটআপ (API Key ও Database URL)</summary>
+          <div style="margin-top:10px;">
+            <div class="form-group"><label>Firebase Web API Key</label><input type="text" id="cfgFbApiKey" class="form-control" placeholder="AIzaSy..." /></div>
+            <div class="form-group"><label>Firebase Realtime Database URL</label><input type="url" id="cfgFbDbUrl" class="form-control" placeholder="https://your-project-default-rtdb.firebaseio.com" /></div>
+            <button type="button" class="btn-success" style="padding:9px; font-size:13px;" onclick="saveFirebaseConfigFromUI()">Firebase সেটিংস সেভ করুন</button>
+          </div>
+        </details>
+      </div>
+      <div class="box-add-panel" style="margin-bottom:0;">
+        <div style="font-size:14px; font-weight:700; margin-bottom:6px;">💾 অফলাইন ফাইল ব্যাকআপ ও রিস্টোর (.json)</div>
+        <p style="font-size:12px; color:#64748b; margin-bottom:10px;">ইন্টারনেট ছাড়াই আপনার সব হিসাব ফাইলে সংরক্ষণ বা অন্য ফোন থেকে পুনরুদ্ধার করুন।</p>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn-success" style="flex:1; padding:9px; font-size:13px;" onclick="exportLocalJsonBackup()">ব্যাকআপ ডাউনলোড</button>
+          <label for="restoreJsonFileInput" class="btn-primary" style="flex:1; padding:9px; font-size:13px; text-align:center; display:inline-block; cursor:pointer;">ফাইল রিস্টোর</label>
+          <input type="file" id="restoreJsonFileInput" accept=".json,application/json" class="hidden" onchange="handleImportJsonFile(event)" />
+        </div>
+        <div id="localBackupStats" style="font-size:11.5px; color:#64748b;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="changePassModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'changePassModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div class="modal-title">পাসওয়ার্ড পরিবর্তন</div><button type="button" class="modal-close-x" onclick="closeModal('changePassModal')">&times;</button></div>
+      <div id="cpError" class="modal-err hidden"></div><div id="cpSuccess" class="modal-ok hidden"></div>
+      <form onsubmit="handleChangePassword(event)">
+        <div class="form-group"><label>বর্তমান পাসওয়ার্ড</label><input type="password" id="cpOld" class="form-control" required /></div>
+        <div class="form-group"><label>নতুন পাসওয়ার্ড</label><input type="password" id="cpNew" class="form-control" required /></div>
+        <div class="form-group"><label>পুনরায় নতুন পাসওয়ার্ড</label><input type="password" id="cpConfirm" class="form-control" required /></div>
+        <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal('changePassModal')">বাতিল</button><button type="submit" class="btn-primary">আপডেট করুন</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="resetConfirmModal" class="modal-overlay hidden" onclick="closeOnBackdrop(event, 'resetConfirmModal')">
+    <div class="modal-box">
+      <div class="modal-header-bar"><div id="lblResetModalTitle" class="modal-title">সব হিসাব রিসেট</div><button type="button" class="modal-close-x" onclick="closeModal('resetConfirmModal')">&times;</button></div>
+      <p id="lblResetModalWarn" style="font-size:14px; color:#64748b; margin-bottom:16px; line-height:1.5;">আপনি কি নিশ্চিত? এতে আপনার সব আয় ও খরচের তালিকা স্থায়ীভাবে মুছে যাবে।</p>
+      <div class="modal-actions"><button type="button" id="btnResetNo" class="btn-secondary" onclick="closeModal('resetConfirmModal')">না, থাক</button><button type="button" id="btnResetYes" class="btn-danger" style="flex:1;" onclick="confirmResetAllData()">হ্যাঁ, সব মুছে দিন</button></div>
+    </div>
+  </div>
+
+  <script>
+    var memoryStore = {};
+    function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; } }
+    function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { memoryStore[k] = String(v); } }
+    function safeRemove(k) { try { window.localStorage.removeItem(k); } catch (e) { delete memoryStore[k]; } }
+
+    var USERS_KEY = 'jh_users_v2', SESSION_KEY = 'jh_session_v2', REMEMBER_KEY = 'jh_remember_v2';
+    var DB_VER_KEY = 'jh_db_version', BACKUP_PRE_V3_KEY = 'jh_pre_v3_backup';
+    var THEME_KEY = 'jh_theme_mode', LANG_KEY = 'jh_lang', FB_CFG_KEY = 'jh_firebase_cfg';
+    var DEFAULT_FIREBASE_CONFIG = { apiKey: '', databaseURL: '' };
+
+    var EXPENSE_CATEGORIES = [
+      { id: 'food', nameBn: 'বাজার ও খাবার', nameEn: 'Food & Grocery', icon: '🛒', border: '#9333ea', badgeBg: '#f3e8ff', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><path d="M5 9H9L12.5 23H27.5L30.5 13H10.5" stroke="#9333ea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="28" r="2.3" fill="#9333ea"/><circle cx="25.5" cy="28" r="2.3" fill="#9333ea"/></svg>' },
+      { id: 'rent', nameBn: 'বাড়ি ভাড়া ও বিল', nameEn: 'Rent & Bills', icon: '🏠', border: '#f97316', badgeBg: '#ffedd5', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><path d="M6 17L18 7L30 17" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 15.5V29H26.5V15.5L18 8.5L9.5 15.5Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/><rect x="15" y="20" width="6" height="9" rx="1" fill="#ea580c"/><circle cx="8" cy="27" r="3" fill="#22c55e"/></svg>' },
+      { id: 'transport', nameBn: 'যাতায়াত', nameEn: 'Transport', icon: '🚌', border: '#0891b2', badgeBg: '#cffafe', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="6" y="8" width="24" height="17" rx="4" fill="#0284c7"/><rect x="9" y="11" width="8" height="6" rx="1.2" fill="#e0f2fe"/><rect x="19" y="11" width="8" height="6" rx="1.2" fill="#e0f2fe"/><circle cx="11.5" cy="27" r="2.6" fill="#0f172a"/><circle cx="24.5" cy="27" r="2.6" fill="#0f172a"/></svg>' },
+      { id: 'medical', nameBn: 'চিকিৎসা ও ঔষধ', nameEn: 'Medical & Health', icon: '💊', border: '#e11d48', badgeBg: '#ffe4e6', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="6" y="10" width="24" height="19" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/><path d="M18 14.5V24.5M13 19.5H23" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/><path d="M14 10V7.5C14 6.7 14.7 6 15.5 6H20.5C21.3 6 22 6.7 22 7.5V10" stroke="#e11d48" stroke-width="2"/></svg>' },
+      { id: 'education', nameBn: 'পড়াশোনা', nameEn: 'Education', icon: '📚', border: '#4f46e5', badgeBg: '#e0e7ff', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="7" y="8" width="18" height="21" rx="2.5" fill="#4f46e5"/><rect x="11" y="11" width="17" height="19" rx="2.5" fill="#818cf8"/><line x1="14" y1="16" x2="24" y2="16" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><line x1="14" y1="21" x2="22" y2="21" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>' },
+      { id: 'shopping', nameBn: 'কেনাকাটা', nameEn: 'Shopping', icon: '🛍️', border: '#db2777', badgeBg: '#fce7f3', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><path d="M12 13V10C12 7.2 14.2 5 17 5H19C21.8 5 24 7.2 24 10V13" stroke="#be185d" stroke-width="2.2"/><rect x="7" y="12" width="22" height="19" rx="4" fill="#ec4899"/><path d="M14 17C14 19.2 15.8 21 18 21C20.2 21 22 19.2 22 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>' },
+      { id: 'mobile', nameBn: 'মোবাইল ও নেট', nameEn: 'Mobile & Internet', icon: '📱', border: '#0284c7', badgeBg: '#e0f2fe', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="10" y="5" width="16" height="26" rx="3.5" fill="#0f172a"/><rect x="12.5" y="8" width="11" height="17" rx="1.5" fill="#38bdf8"/><circle cx="18" cy="28" r="1.4" fill="#e2e8f0"/></svg>' },
+      { id: 'others', nameBn: 'অন্যান্য খরচ', nameEn: 'Other Expenses', icon: '💸', border: '#64748b', badgeBg: '#f1f5f9', svg: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="5" y="11" width="26" height="15" rx="3" fill="#22c55e"/><circle cx="18" cy="18.5" r="4" fill="#dcfce7"/><path d="M9 15H11M25 22H27" stroke="#15803d" stroke-width="2" stroke-linecap="round"/></svg>' }
+    ];
+
+    var I18N = {
+      bn: {
+        logout: 'লগআউট', salaryCard: 'এই মাসের বেতন', salaryHint: 'তারিখসহ বেতন যোগ/দেখুন', expenseCard: 'এই মাসের খরচ', expenseHint: 'খরচ যোগ করতে চাপ দিন', remCard: 'অবশিষ্ট টাকা', remHint: 'আয় থেকে খরচ বাদে', otherCard: 'অন্যান্য আয়', otherHint: 'তারিখসহ আয় যোগ/দেখুন', debtTaken: 'আমি টাকা নিয়েছি', debtGiven: 'আমি টাকা ধার দিয়েছি', timesThisMonth: 'এই মাসে {n} বার', totalLoans: 'মোট {n} টি হিসাব',
+        navHome: 'হোম', navAdd: 'নতুন হিসাব', navReport: 'রিপোর্ট', navSettings: 'সেটিংস', reportTitle: 'লেনদেনের রিপোর্ট', reportSub: 'তারিখ অনুযায়ী সকল আয় ও খরচের তালিকা', btnYearly: '📅 বছরভিত্তিক হিসাব', fltAll: 'সবগুলো', fltIncome: 'আয় (+)', fltExpense: 'খরচ (-)', noTx: 'কোনো লেনদেন পাওয়া যায়নি।', noBoxTx: 'এখনো কোনো হিসাব যোগ করা হয়নি।',
+        settingsTitle: 'সেটিংস ও নিরাপত্তা', settingsSub: 'অ্যাকাউন্ট, নিরাপত্তা ও ডাটা ব্যাকআপ ব্যবস্থাপনা', secAccount: '👤 অ্যাকাউন্ট তথ্য', lblName: 'নাম', lblPhone: 'মোবাইল', lblEmail: 'ইমেইল', notGiven: 'দেওয়া হয়নি', btnChangePass: 'পাসওয়ার্ড পরিবর্তন করুন',
+        lblDark: 'Dark Mode (ডার্ক মোড)', subDark: 'রাতের জন্য আরামদায়ক গাঢ় থিম', lblFinger: 'Fingerprint Lock', subFingerOn: 'ফিঙ্গারপ্রিন্ট ও PIN নিরাপত্তা চালু আছে', subFingerPin: 'নিরাপদ PIN লক চালু আছে', subFingerOff: 'বায়োমেট্রিক ও নিরাপদ PIN নিরাপত্তা', lblLang: 'Language (ভাষা)', subLang: 'বাংলা / English নির্বাচন করুন', lblYearHist: 'Previous Year History', subYearHist: '২০২৪, ২০২৫, ২০২৬ ও সব বছরের হিসাব', btnView: 'দেখুন >',
+        lblOnlineBackup: 'Online Backup', lblOfflineStore: 'Offline Storage', lblAutoSync: 'Automatic Data Sync', subAutoSync: 'ইন্টারনেট থাকলে অটো ক্লাউড সিঙ্ক', lblBackupRestore: 'Backup & Restore', subBackupRestore: 'ক্লাউড ও ফাইল ব্যাকআপ পুনরুদ্ধার', btnOpen: 'খুলুন >', lblResetTitle: '⚠️ অ্যাকাউন্ট হিসাব রিসেট', lblResetSub: 'সব হিসাব শূন্য (0) করতে নিচের বাটনে চাপ দিন।', btnResetAll: 'সব হিসাব মুছে রিসেট করুন',
+        drwHome: '🏠 হোম ড্যাশবোর্ড', drwSalary: '💰 বেতন যোগ / দেখুন', drwOther: '💵 অন্যান্য আয় যোগ / দেখুন', drwAddExp: '➖ নতুন খরচ যোগ করুন', drwReport: '📊 লেনদেনের রিপোর্ট', drwYearly: '📅 আগের বছরের হিসাব', drwBackup: '☁️ ব্যাকআপ ও সিঙ্ক', drwSettings: '⚙️ সেটিংস', drwLogout: '🚪 লগআউট',
+        editBtn: 'সম্পাদনা', delBtn: 'মুছুন', modalSalaryTitle: '💰 এই মাসের বেতন', modalOtherTitle: '💵 অন্যান্য আয়', modalBoxTotal: 'মোট (এই মাস):', lblAmount: 'টাকার পরিমাণ (৳)', lblNoteOpt: 'বিবরণ (ঐচ্ছিক)', lblDate: 'তারিখ', btnAdd: 'যোগ করুন', prevList: 'পূর্বের তালিকা', modalQExpTitle: 'নতুন খরচ যোগ করুন', lblExpCat: 'খরচের খাত', btnCancel: 'বাতিল', btnSave: 'সেভ করুন',
+        loanTakenTitle: '🤝 আমি টাকা নিয়েছি', loanGivenTitle: '💸 আমি টাকা ধার দিয়েছি', loanTakenPerson: 'কে টাকা পাবে (নাম)', loanGivenPerson: 'কাকে ধার দিয়েছেন (নাম)', loanTakenTotal: 'মোট দেনা (পাবে):', loanGivenTotal: 'মোট পাওনা (দিয়েছি):',
+        editTxTitle: 'হিসাব বিস্তারিত ও সম্পাদনা', lblKind: 'ধরন', kindExp: 'খরচ', kindSal: 'বেতন', kindOther: 'অন্যান্য আয়', lblDesc: 'বিবরণ', btnUpdate: 'আপডেট করুন', editLoanTitle: 'ধারের হিসাব সম্পাদনা', lblPersonName: 'ব্যক্তির নাম',
+        yearlyTitle: '📅 আগের বছরের হিসাব', lblSelectYear: 'বছর নির্বাচন:', yhTabMonths: 'মাসিক রিপোর্ট', yhTabCats: 'বার্ষিক ক্যাটাগরি', yrIncome: 'মোট আয়', yrExpense: 'মোট খরচ', yrSalary: 'মোট বেতন', yrOther: 'অন্যান্য আয়', yrRemaining: 'অবশিষ্ট', backMonths: '← সব মাসে ফিরে যান', txCount: '{n} টি লেনদেন', noYearTx: 'এই বছরে কোনো হিসাব নেই।',
+        salaryLbl: 'বেতন', otherLbl: 'অন্যান্য আয়', expenseLbl: 'খরচ', syncOffline: 'অফলাইন', syncSynced: 'সিঙ্ক সম্পন্ন', syncPending: 'সিঙ্ক বাকি ({n})', syncNoCfg: 'ক্লাউড সেটআপ বাকি', syncSyncing: 'সিঙ্ক হচ্ছে...',
+        toastSaved: 'সংরক্ষণ করা হয়েছে!', toastUpdated: 'হিসাব আপডেট হয়েছে!', toastDeleted: 'মুছে ফেলা হয়েছে!', lockTitle: 'JosimHisab লক করা আছে', lockSub: 'প্রবেশ করতে ফিঙ্গারপ্রিন্ট বা PIN দিন', lockBioBtn: 'ফিঙ্গারপ্রিন্ট দিয়ে আনলক করুন', lockPinBtn: 'PIN দিয়ে খুলুন', lockLogout: 'অ্যাকাউন্ট থেকে লগআউট করুন',
+        pinRequiredFirst: 'ফিঙ্গারপ্রিন্ট চালু করতে প্রথমে ৪-৬ ডিজিটের একটি ব্যাকআপ PIN সেট করুন।', noNativeBio: 'এই WebView/ব্রাউজারে Native Android Biometric Bridge পাওয়া যায়নি (HopWeb-এ আসল হার্ডওয়্যার ফিঙ্গারপ্রিন্ট কাজ করে না)। নিরাপদ PIN লক চালু করতে পারেন।', noDeviceBio: 'আপনার ফোনে কোনো ফিঙ্গারপ্রিন্ট সেটআপ করা নেই।',
+        resetTitle: 'সব হিসাব রিসেট', resetWarn: 'আপনি কি নিশ্চিত? এতে আপনার সব আয় ও খরচের তালিকা স্থায়ীভাবে মুছে যাবে।', resetNo: 'না, থাক', resetYes: 'হ্যাঁ, সব মুছে দিন'
+      },
+      en: {
+        logout: 'Logout', salaryCard: 'Monthly Salary', salaryHint: 'Add/view salary with date', expenseCard: 'Monthly Expense', expenseHint: 'Tap to add new expense', remCard: 'Remaining Balance', remHint: 'Income minus expenses', otherCard: 'Other Income', otherHint: 'Add/view income with date', debtTaken: 'Money Borrowed', debtGiven: 'Money Lent', timesThisMonth: '{n} times this month', totalLoans: 'Total {n} records',
+        navHome: 'Home', navAdd: 'Add New', navReport: 'Reports', navSettings: 'Settings', reportTitle: 'Transaction Reports', reportSub: 'All income & expense records by date', btnYearly: '📅 Yearly History', fltAll: 'All', fltIncome: 'Income (+)', fltExpense: 'Expense (-)', noTx: 'No transactions found.', noBoxTx: 'No records added yet.',
+        settingsTitle: 'Settings & Security', settingsSub: 'Account, security & cloud backup management', secAccount: '👤 Account Information', lblName: 'Name', lblPhone: 'Mobile', lblEmail: 'Email', notGiven: 'Not provided', btnChangePass: 'Change Password',
+        lblDark: 'Dark Mode', subDark: 'Comfortable dark theme for low light', lblFinger: 'Fingerprint Lock', subFingerOn: 'Biometric & backup PIN enabled', subFingerPin: 'Secure PIN Lock active', subFingerOff: 'Android Biometric & PIN security', lblLang: 'Language', subLang: 'Choose বাংলা or English', lblYearHist: 'Previous Year History', subYearHist: '2024, 2025, 2026 & all yearly accounts', btnView: 'View >',
+        lblOnlineBackup: 'Online Backup', lblOfflineStore: 'Offline Storage', lblAutoSync: 'Automatic Data Sync', subAutoSync: 'Auto-sync to cloud when internet returns', lblBackupRestore: 'Backup & Restore', subBackupRestore: 'Cloud sync & local file restore', btnOpen: 'Open >', lblResetTitle: '⚠️ Reset Account Data', lblResetSub: 'Tap below to clear all income, expense & loan records.', btnResetAll: 'Reset All Accounts',
+        drwHome: '🏠 Home Dashboard', drwSalary: '💰 Salary Add / View', drwOther: '💵 Other Income', drwAddExp: '➖ Add New Expense', drwReport: '📊 Transaction Reports', drwYearly: '📅 Previous Year History', drwBackup: '☁️ Backup & Sync', drwSettings: '⚙️ Settings', drwLogout: '🚪 Logout',
+        editBtn: 'Edit', delBtn: 'Delete', modalSalaryTitle: '💰 Monthly Salary', modalOtherTitle: '💵 Other Income', modalBoxTotal: 'Total (This Month):', lblAmount: 'Amount (৳)', lblNoteOpt: 'Description (Optional)', lblDate: 'Date', btnAdd: 'Add Entry', prevList: 'Previous Entries', modalQExpTitle: 'Add New Expense', lblExpCat: 'Category', btnCancel: 'Cancel', btnSave: 'Save',
+        loanTakenTitle: '🤝 Money Borrowed', loanGivenTitle: '💸 Money Lent', loanTakenPerson: 'Lender Name', loanGivenPerson: 'Borrower Name', loanTakenTotal: 'Total Payable:', loanGivenTotal: 'Total Receivable:',
+        editTxTitle: 'Transaction Details & Edit', lblKind: 'Type', kindExp: 'Expense', kindSal: 'Salary', kindOther: 'Other Income', lblDesc: 'Description', btnUpdate: 'Update', editLoanTitle: 'Edit Loan Record', lblPersonName: 'Person Name',
+        yearlyTitle: '📅 Previous Year History', lblSelectYear: 'Select Year:', yhTabMonths: 'Monthly Report', yhTabCats: 'Yearly Categories', yrIncome: 'Total Income', yrExpense: 'Total Expense', yrSalary: 'Total Salary', yrOther: 'Other Income', yrRemaining: 'Net Balance', backMonths: '← Back to 12 Months', txCount: '{n} entries', noYearTx: 'No transactions in this year.',
+        salaryLbl: 'Salary', otherLbl: 'Other Income', expenseLbl: 'Expense', syncOffline: 'Offline', syncSynced: 'Synced', syncPending: 'Pending ({n})', syncNoCfg: 'Cloud Setup Needed', syncSyncing: 'Syncing...',
+        toastSaved: 'Saved successfully!', toastUpdated: 'Updated successfully!', toastDeleted: 'Deleted!', lockTitle: 'JosimHisab Locked', lockSub: 'Verify Fingerprint or PIN to continue', lockBioBtn: 'Unlock with Fingerprint', lockPinBtn: 'Unlock with PIN', lockLogout: 'Logout from Account',
+        pinRequiredFirst: 'Set a 4-6 digit backup PIN first before enabling Fingerprint Lock.', noNativeBio: 'Native Android Biometric Bridge not detected in this WebView/browser. You can enable secure PIN Lock right now.', noDeviceBio: 'No fingerprint enrolled on this device.',
+        resetTitle: 'Reset All Data', resetWarn: 'Are you sure? All your income, expense and loan records will be permanently cleared.', resetNo: 'No, Keep', resetYes: 'Yes, Reset All'
+      }
+    };
+
+    var currentUser = null, activeBoxMode = null, activeLoanMode = null, reportFilter = 'all', regMode = 'phone';
+    var otpState = null, toastTimer = null, appToastTimer = null;
+    var currentLang = safeGet(LANG_KEY) === 'en' ? 'en' : 'bn';
+    var isDarkMode = safeGet(THEME_KEY) === 'dark';
+    var yearlyTab = 'months', yearlySelectedMonth = null, isSyncingNow = false, pendingBioPurpose = null;
+
+    function t(key, vars) {
+      var str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.bn[key] || key;
+      if (vars) Object.keys(vars).forEach(function (k) { str = str.replace('{' + k + '}', vars[k]); });
+      return str;
+    }
+    function catName(cat) { return currentLang === 'en' ? cat.nameEn : cat.nameBn; }
+    function showToast(msg) { var el = document.getElementById('appToast'); el.textContent = msg; el.classList.remove('hidden'); if (appToastTimer) clearTimeout(appToastTimer); appToastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600); }
+
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function hashPassword(text) {
+      var input = 'JosimHisab#2026!' + String(text), h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (var i = 0; i < input.length; i++) { var ch = input.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+    function normalizePhone(raw) { var s = String(raw || '').trim().replace(/[\s\-()]/g, ''); if (s.indexOf('+880') === 0) s = '0' + s.slice(4); else if (s.indexOf('880') === 0 && s.length >= 13) s = '0' + s.slice(3); return s; }
+    function normalizeEmail(raw) { return String(raw || '').trim().toLowerCase(); }
+    function formatMoney(num) {
+      var n = Math.round(Number(num) || 0), neg = n < 0 ? '-' : '', s = Math.abs(n).toString(), lastThree = s.substring(s.length - 3), other = s.substring(0, s.length - 3);
+      if (other !== '') lastThree = ',' + lastThree;
+      return neg + '৳ ' + other.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + lastThree;
+    }
+    function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function currentMonthPrefix() { return todayISO().slice(0, 7); }
+    function getMonthName(mIndex) {
+      var bn = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+      var en = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      return (currentLang === 'en' ? en : bn)[mIndex] || '';
+    }
+    function formatDateTodayLocalized() {
+      var d = new Date();
+      if (currentLang === 'en') { var daysEn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; return daysEn[d.getDay()] + ', ' + d.getDate() + ' ' + getMonthName(d.getMonth()) + ' ' + d.getFullYear(); }
+      var days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'], bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return days[d.getDay()] + ', ' + String(d.getDate()).replace(/\d/g, function(x){return bn[x];}) + ' ' + getMonthName(d.getMonth()) + ' ' + String(d.getFullYear()).replace(/\d/g, function(x){return bn[x];});
+    }
+    function formatYearLocalized(yr) { if (currentLang === 'en') return String(yr); var bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯']; return String(yr).replace(/\d/g, function (x) { return bn[x]; }); }
+
+    function getUsers() { try { var r = safeGet(USERS_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
+    function saveUsers(u) { safeSet(USERS_KEY, JSON.stringify(u)); }
+    function findUserByIdentifier(id) {
+      var raw = String(id || '').trim(); if (!raw) return null;
+      var users = getUsers(), p = normalizePhone(raw), em = normalizeEmail(raw);
+      for (var i = 0; i < users.length; i++) if ((users[i].phone && users[i].phone === p) || (users[i].email && users[i].email === em)) return users[i];
+      return null;
+    }
+    function getUserTxs(uid) { try { var r = safeGet('jh_tx_v2_' + uid); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
+    function saveUserTxs(uid, txs) { safeSet('jh_tx_v2_' + uid, JSON.stringify(txs)); }
+    function getUserLoans(uid) { try { var r = safeGet('jh_loan_v2_' + uid); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
+    function saveUserLoans(uid, loans) { safeSet('jh_loan_v2_' + uid, JSON.stringify(loans)); }
+    function getDeletedMap(uid) { try { var r = safeGet('jh_deleted_v3_' + uid); return r ? JSON.parse(r) : {}; } catch (e) { return {}; } }
+    function saveDeletedMap(uid, map) { safeSet('jh_deleted_v3_' + uid, JSON.stringify(map)); }
+    function getSyncMeta(uid) { try { var r = safeGet('jh_sync_meta_' + uid); return r ? JSON.parse(r) : { autoSync: true, lastSyncedAt: 0, pendingCount: 0 }; } catch (e) { return { autoSync: true, lastSyncedAt: 0, pendingCount: 0 }; } }
+    function saveSyncMeta(uid, meta) { safeSet('jh_sync_meta_' + uid, JSON.stringify(meta)); }
+    function getUserSecurity(uid) { try { var r = safeGet('jh_sec_' + uid); return r ? JSON.parse(r) : { biometricEnabled: false, pinEnabled: false, pinHash: '' }; } catch (e) { return { biometricEnabled: false, pinEnabled: false, pinHash: '' }; } }
+    function saveUserSecurity(uid, sec) { safeSet('jh_sec_' + uid, JSON.stringify(sec)); }
+
+    function runDatabaseMigration() {
+      if (safeGet(DB_VER_KEY) === '3') return;
+      var users = getUsers();
+      if (!safeGet(BACKUP_PRE_V3_KEY) && users.length > 0) {
+        var snap = { backedUpAt: Date.now(), users: users, txsByUser: {}, loansByUser: {} };
+        users.forEach(function (u) { snap.txsByUser[u.id] = getUserTxs(u.id); snap.loansByUser[u.id] = getUserLoans(u.id); });
+        safeSet(BACKUP_PRE_V3_KEY, JSON.stringify(snap));
+      }
+      users.forEach(function (u) {
+        var txs = getUserTxs(u.id), ch1 = false;
+        txs.forEach(function (tx) { if (!tx.syncId) { tx.syncId = tx.id; ch1 = true; } if (!tx.updatedAt) { tx.updatedAt = tx.createdAt || Date.now(); ch1 = true; } });
+        if (ch1) saveUserTxs(u.id, txs);
+        var lns = getUserLoans(u.id), ch2 = false;
+        lns.forEach(function (ln) { if (!ln.syncId) { ln.syncId = ln.id; ch2 = true; } if (!ln.updatedAt) { ln.updatedAt = ln.createdAt || Date.now(); ch2 = true; } });
+        if (ch2) saveUserLoans(u.id, lns);
+      });
+      safeSet(DB_VER_KEY, '3');
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      var chk = document.getElementById('toggleDarkMode'); if (chk) chk.checked = isDarkMode;
+      var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', isDarkMode ? '#05163a' : '#062152');
+    }
+    function handleToggleDarkMode(enabled) { isDarkMode = !!enabled; safeSet(THEME_KEY, isDarkMode ? 'dark' : 'light'); applyTheme(); showToast(isDarkMode ? (currentLang === 'en' ? 'Dark Mode Enabled' : 'ডার্ক মোড চালু হয়েছে') : (currentLang === 'en' ? 'Light Mode Enabled' : 'লাইট মোড চালু হয়েছে')); }
+    function setLanguage(lang) { currentLang = (lang === 'en') ? 'en' : 'bn'; safeSet(LANG_KEY, currentLang); applyTranslations(); if (currentUser) renderAll(); showToast(currentLang === 'en' ? 'Language set to English' : 'ভাষা বাংলা নির্বাচন করা হয়েছে'); }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      var set = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+      set('headerLogoutBtn', t('logout')); set('lblCardSalary', t('salaryCard')); set('hintCardSalary', t('salaryHint'));
+      set('lblCardExpense', t('expenseCard')); set('hintCardExpense', t('expenseHint')); set('lblCardRem', t('remCard')); set('hintCardRem', t('remHint'));
+      set('lblCardOther', t('otherCard')); set('hintCardOther', t('otherHint')); set('lblDebtTaken', t('debtTaken')); set('lblDebtGiven', t('debtGiven'));
+      set('navHome', t('navHome')); set('navAdd', t('navAdd')); set('navReport', t('navReport')); set('navSettings', t('navSettings'));
+      set('lblReportTitle', t('reportTitle')); set('lblReportSub', t('reportSub')); set('btnReportYearly', t('btnYearly'));
+      set('fltAll', t('fltAll')); set('fltIncome', t('fltIncome')); set('fltExpense', t('fltExpense'));
+      set('lblSettingsTitle', t('settingsTitle')); set('lblSettingsSub', t('settingsSub'));
+      set('lblSetSec1', t('secAccount')); set('lblSetNameLbl', t('lblName')); set('lblSetPhoneLbl', t('lblPhone')); set('lblSetEmailLbl', t('lblEmail'));
+      set('btnSetChangePass', t('btnChangePass')); set('lblSetDark', t('lblDark')); set('subSetDark', t('subDark')); set('lblSetFinger', t('lblFinger'));
+      set('lblSetLang', t('lblLang')); set('subSetLang', t('subLang')); set('lblSetYearHist', t('lblYearHist')); set('subSetYearHist', t('subYearHist')); set('btnOpenYearHist', t('btnView'));
+      set('lblSetOnlineBackup', t('lblOnlineBackup')); set('lblSetOfflineStore', t('lblOfflineStore')); set('lblSetAutoSync', t('lblAutoSync')); set('subSetAutoSync', t('subAutoSync'));
+      set('lblSetBackupRestore', t('lblBackupRestore')); set('subSetBackupRestore', t('subBackupRestore')); set('btnOpenBackupModal', t('btnOpen'));
+      set('lblSetResetTitle', t('lblResetTitle')); set('lblSetResetSub', t('lblResetSub')); set('btnResetAll', t('btnResetAll'));
+      set('drwHome', t('drwHome')); set('drwSalary', t('drwSalary')); set('drwOther', t('drwOther')); set('drwAddExp', t('drwAddExp'));
+      set('drwReport', t('drwReport')); set('drwYearly', t('drwYearly')); set('drwBackup', t('drwBackup')); set('drwSettings', t('drwSettings')); set('drwLogout', t('drwLogout'));
+      set('lblBoxTotal', t('modalBoxTotal')); set('lblBoxAmt', t('lblAmount')); set('lblBoxNote', t('lblNoteOpt')); set('lblBoxDate', t('lblDate')); set('btnBoxAdd', t('btnAdd')); set('lblBoxHist', t('prevList'));
+      set('lblLoanAmt', t('lblAmount')); set('lblLoanNote', t('lblNoteOpt')); set('lblLoanDate', t('lblDate')); set('btnLoanAdd', t('btnAdd')); set('lblLoanHist', t('prevList'));
+      set('lblQExpTitle', t('modalQExpTitle')); set('lblQExpCat', t('lblExpCat')); set('lblQExpAmt', t('lblAmount')); set('lblQExpNote', t('lblNoteOpt')); set('lblQExpDate', t('lblDate')); set('btnQExpCancel', t('btnCancel')); set('btnQExpSave', t('btnSave'));
+      set('lblEditTxTitle', t('editTxTitle')); set('lblEditTxKind', t('lblKind')); set('lblEditTxCat', t('lblExpCat')); set('lblEditTxAmt', t('lblAmount')); set('lblEditTxNote', t('lblDesc')); set('lblEditTxDate', t('lblDate')); set('btnEditTxCancel', t('btnCancel')); set('btnEditTxSave', t('btnUpdate'));
+      set('lblEditLoanTitle', t('editLoanTitle')); set('lblEditLoanPerson', t('lblPersonName')); set('lblEditLoanAmt', t('lblAmount')); set('lblEditLoanNote', t('lblDesc')); set('lblEditLoanDate', t('lblDate')); set('btnEditLoanCancel', t('btnCancel')); set('btnEditLoanSave', t('btnUpdate'));
+      set('lblYearlyTitle', t('yearlyTitle')); set('lblSelectYear', t('lblSelectYear')); set('yhTabMonths', t('yhTabMonths')); set('yhTabCats', t('yhTabCats'));
+      set('lblResetModalTitle', t('resetTitle')); set('lblResetModalWarn', t('resetWarn')); set('btnResetNo', t('resetNo')); set('btnResetYes', t('resetYes'));
+      set('lockTitle', t('lockTitle')); set('lockSub', t('lockSub')); set('lblBioBtn', t('lockBioBtn')); set('lblUnlockPinBtn', t('lockPinBtn')); set('lblLockLogout', t('lockLogout'));
+      var kindSel = document.getElementById('editTxKind');
+      if (kindSel && kindSel.options.length === 3) { kindSel.options[0].text = t('kindExp'); kindSel.options[1].text = t('kindSal'); kindSel.options[2].text = t('kindOther'); }
+      document.getElementById('langBtnBn').classList.toggle('active', currentLang === 'bn');
+      document.getElementById('langBtnEn').classList.toggle('active', currentLang === 'en');
+      if (currentUser) document.getElementById('currentDateBn').textContent = formatDateTodayLocalized();
+    }
+
+    /* BIOMETRIC & PIN LOCK */
+    function getNativeBioStatus() {
+      if (window.AndroidBiometric && typeof window.AndroidBiometric.authenticate === 'function') {
+        var avail = 'READY';
+        try { if (typeof window.AndroidBiometric.isBiometricAvailable === 'function') avail = String(window.AndroidBiometric.isBiometricAvailable()); } catch (e) {}
+        return { hasBridge: true, type: 'android', status: avail };
+      }
+      if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') return { hasBridge: true, type: 'appinventor', status: 'READY' };
+      return { hasBridge: false, type: 'none', status: 'NO_BRIDGE' };
+    }
+    window.onNativeBiometricResult = function (success, errorCode, message) {
+      if (pendingBioPurpose === 'enable') {
+        pendingBioPurpose = null; if (!currentUser) return;
+        var sec = getUserSecurity(currentUser.id); sec.biometricEnabled = !!success; saveUserSecurity(currentUser.id, sec);
+        if (success) safeSet(SESSION_KEY, currentUser.id); renderSettings();
+        showToast(success ? (currentLang === 'en' ? 'Fingerprint Lock Enabled!' : 'ফিঙ্গারপ্রিন্ট লক চালু হয়েছে!') : (message || (currentLang === 'en' ? 'Cancelled' : 'বাতিল হয়েছে')));
+      } else if (pendingBioPurpose === 'unlock') {
+        pendingBioPurpose = null; if (success) unlockSuccess();
+        else { var err = document.getElementById('lockErr'); err.textContent = message || (currentLang === 'en' ? 'Fingerprint failed. Use PIN.' : 'ফিঙ্গারপ্রিন্ট মেলেনি। PIN দিন।'); err.classList.remove('hidden'); }
+      }
+    };
+    function handleToggleBiometric(wantEnable) {
+      if (!currentUser) return;
+      var sec = getUserSecurity(currentUser.id);
+      if (!wantEnable) { sec.biometricEnabled = false; saveUserSecurity(currentUser.id, sec); renderSettings(); showToast(currentLang === 'en' ? 'Fingerprint Lock disabled' : 'ফিঙ্গারপ্রিন্ট লক বন্ধ হয়েছে'); return; }
+      var bio = getNativeBioStatus();
+      if (!bio.hasBridge) { document.getElementById('toggleBiometricLock').checked = false; openPinSetupModal(t('noNativeBio')); return; }
+      if (bio.status === 'NONE_ENROLLED') { document.getElementById('toggleBiometricLock').checked = false; openPinSetupModal(t('noDeviceBio')); return; }
+      if (bio.status === 'UNAVAILABLE') { document.getElementById('toggleBiometricLock').checked = false; openPinSetupModal(currentLang === 'en' ? 'Biometric unavailable.' : 'ফিঙ্গারপ্রিন্ট হার্ডওয়্যার নেই।'); return; }
+      if (!sec.pinEnabled || !sec.pinHash) { document.getElementById('toggleBiometricLock').checked = false; openPinSetupModal(t('pinRequiredFirst')); return; }
+      pendingBioPurpose = 'enable';
+      if (bio.type === 'android') window.AndroidBiometric.authenticate('JosimHisab Security', currentLang === 'en' ? 'Verify fingerprint to enable lock' : 'ফিঙ্গারপ্রিন্ট লক চালু করতে যাচাই করুন');
+      else if (bio.type === 'appinventor') window.AppInventor.setWebViewString('BIO_AUTH_ENABLE');
+    }
+    function openPinSetupModal(customWarning) {
+      if (!currentUser) return;
+      document.getElementById('pinErr').classList.add('hidden'); document.getElementById('pinOk').classList.add('hidden');
+      document.getElementById('cfgPin1').value = ''; document.getElementById('cfgPin2').value = '';
+      var bio = getNativeBioStatus();
+      document.getElementById('pinBioHardwareStatus').textContent = customWarning || ((bio.hasBridge && bio.status === 'READY') ? (currentLang === 'en' ? '✅ Native Android Biometric ready.' : '✅ Native Android ফিঙ্গারপ্রিন্ট সচল আছে।') : t('noNativeBio'));
+      openModal('pinSetupModal');
+    }
+    function handleSavePin(e) {
+      e.preventDefault();
+      var err = document.getElementById('pinErr'), ok = document.getElementById('pinOk'); err.classList.add('hidden'); ok.classList.add('hidden');
+      var p1 = document.getElementById('cfgPin1').value.trim(), p2 = document.getElementById('cfgPin2').value.trim();
+      if (!/^\d{4,6}$/.test(p1)) { err.textContent = currentLang === 'en' ? 'PIN must be 4-6 digits.' : 'PIN ৪ থেকে ৬ সংখ্যার হতে হবে।'; return err.classList.remove('hidden'); }
+      if (p1 !== p2) { err.textContent = currentLang === 'en' ? 'PINs do not match!' : 'দুটি PIN মিলছে না!'; return err.classList.remove('hidden'); }
+      var sec = getUserSecurity(currentUser.id); sec.pinEnabled = true; sec.pinHash = hashPassword('PIN:' + p1);
+      saveUserSecurity(currentUser.id, sec); safeSet(SESSION_KEY, currentUser.id); renderSettings();
+      ok.textContent = currentLang === 'en' ? 'PIN Lock activated!' : 'PIN লক চালু হয়েছে!'; ok.classList.remove('hidden');
+      setTimeout(function () { closeModal('pinSetupModal'); }, 900);
+    }
+    function disablePinLock() { if (!currentUser) return; saveUserSecurity(currentUser.id, { biometricEnabled: false, pinEnabled: false, pinHash: '' }); renderSettings(); closeModal('pinSetupModal'); showToast(currentLang === 'en' ? 'Security Lock disabled' : 'লক নিরাপত্তা বন্ধ হয়েছে'); }
+    function testLockScreenNow() { closeModal('pinSetupModal'); showLockScreen(); }
+    function showLockScreen() {
+      if (!currentUser) return;
+      var sec = getUserSecurity(currentUser.id); if (!sec.pinEnabled && !sec.biometricEnabled) return;
+      document.getElementById('lockErr').classList.add('hidden'); document.getElementById('unlockPinInput').value = '';
+      var bio = getNativeBioStatus(), canBio = sec.biometricEnabled && bio.hasBridge && bio.status === 'READY';
+      document.getElementById('btnTriggerBiometric').classList.toggle('hidden', !canBio);
+      document.getElementById('lockIconGlyph').textContent = canBio ? '👆' : '🔐';
+      document.getElementById('lockOverlay').classList.remove('hidden');
+      if (canBio) setTimeout(requestNativeBiometricUnlock, 250);
+    }
+    function requestNativeBiometricUnlock() {
+      var bio = getNativeBioStatus(); if (!bio.hasBridge || bio.status !== 'READY') return;
+      pendingBioPurpose = 'unlock';
+      if (bio.type === 'android') window.AndroidBiometric.authenticate('JosimHisab', currentLang === 'en' ? 'Scan fingerprint to unlock' : 'JosimHisab খুলতে ফিঙ্গারপ্রিন্ট দিন');
+      else if (bio.type === 'appinventor') window.AppInventor.setWebViewString('BIO_AUTH_UNLOCK');
+    }
+    function verifyPinUnlock() {
+      if (!currentUser) return;
+      var sec = getUserSecurity(currentUser.id), pin = document.getElementById('unlockPinInput').value.trim(), err = document.getElementById('lockErr');
+      err.classList.add('hidden');
+      if (!pin || hashPassword('PIN:' + pin) !== sec.pinHash) { err.textContent = currentLang === 'en' ? 'Incorrect PIN!' : 'ভুল PIN দিয়েছেন!'; return err.classList.remove('hidden'); }
+      unlockSuccess();
+    }
+    function unlockSuccess() { document.getElementById('lockOverlay').classList.add('hidden'); document.getElementById('unlockPinInput').value = ''; }
+    function logoutFromLock() { document.getElementById('lockOverlay').classList.add('hidden'); logoutUser(); }
+
+    /* LOGIN & AUTH */
+    function showLoginMessage(type, msg) { var e = document.getElementById('loginError'), o = document.getElementById('loginSuccess'); e.classList.add('hidden'); o.classList.add('hidden'); if (!msg) return; var el = (type === 'error') ? e : o; el.textContent = msg; el.classList.remove('hidden'); }
+    function togglePassVisibility(id, btn) {
+      var inp = document.getElementById(id); if (!inp) return;
+      var willShow = (inp.type === 'password'); inp.type = willShow ? 'text' : 'password';
+      var eo = btn.querySelector('.icon-eye-open'), ec = btn.querySelector('.icon-eye-closed');
+      if (eo && ec) { eo.classList.toggle('hidden', !willShow); ec.classList.toggle('hidden', willShow); } else btn.textContent = willShow ? '🙈' : '👁️';
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeOnBackdrop(e, id) { if (e.target && e.target.id === id) closeModal(id); }
+    function showOtpToast(code, msg) { document.getElementById('otpToastCode').textContent = code; document.getElementById('otpToastMsg').textContent = msg || '২ মিনিট পর্যন্ত বৈধ'; document.getElementById('otpToast').classList.remove('hidden'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(function () { document.getElementById('otpToast').classList.add('hidden'); }, 20000); }
+    function onIdentifierChange() { showLoginMessage(null, ''); }
+
+    async function handlePasswordLogin(e) {
+      e.preventDefault(); showLoginMessage(null, '');
+      var id = document.getElementById('loginIdentifier').value.trim(), pw = document.getElementById('loginPassword').value;
+      if (!id || !pw) return showLoginMessage('error', 'ইমেইল/নাম্বার এবং পাসওয়ার্ড দিন।');
+      var user = findUserByIdentifier(id);
+      if (!user) {
+        if (isFirebaseConfigured() && navigator.onLine) {
+          showLoginMessage('success', currentLang === 'en' ? 'Checking cloud account...' : 'ক্লাউড অ্যাকাউন্ট যাচাই হচ্ছে...');
+          var res = await tryCloudRestoreOnNewDevice(id, pw);
+          if (res && res.ok) { completeLogin(res.user, id, pw); return; }
+        }
+        return showLoginMessage('error', 'কোনো অ্যাকাউন্ট পাওয়া যায়নি। নিচে "Create Account" থেকে অ্যাকাউন্ট খুলুন।');
+      }
+      if (user.passwordHash !== hashPassword(pw)) return showLoginMessage('error', 'পাসওয়ার্ড ভুল হয়েছে! "Forgot Password?" ব্যবহার করুন।');
+      completeLogin(user, id, pw);
+    }
+
+    function completeLogin(user, usedId, rawPassword) {
+      currentUser = user;
+      var sec = getUserSecurity(user.id);
+      if (sec.pinEnabled || sec.biometricEnabled) safeSet(SESSION_KEY, user.id); else safeRemove(SESSION_KEY);
+      var savedId = usedId || user.email || user.phone || '';
+      if (document.getElementById('rememberMe').checked) safeSet(REMEMBER_KEY, savedId); else safeSet(REMEMBER_KEY, '__off__');
+      var pwInp = document.getElementById('loginPassword'); pwInp.value = '';
+      if (pwInp.type === 'text') { var eb = pwInp.parentElement.querySelector('.ref-eye-btn'); if (eb) togglePassVisibility('loginPassword', eb); }
+      enterApp();
+      if (rawPassword && isFirebaseConfigured() && navigator.onLine) ensureFirebaseAuth(user, rawPassword).then(function (ok) { if (ok && getSyncMeta(user.id).autoSync) syncWithCloud(false); });
+    }
+
+    function setRegisterMode(mode) { regMode = mode; document.getElementById('regError').classList.add('hidden'); document.getElementById('regModePhoneBtn').classList.toggle('active', mode === 'phone'); document.getElementById('regModeEmailBtn').classList.toggle('active', mode === 'email'); document.getElementById('regPhoneGroup').classList.toggle('hidden', mode !== 'phone'); document.getElementById('regEmailGroup').classList.toggle('hidden', mode !== 'email'); }
+    function openRegisterModal() { document.getElementById('regError').classList.add('hidden'); ['regName','regPhone','regEmail','regPass','regPassConfirm'].forEach(function (id) { document.getElementById(id).value = ''; }); setRegisterMode('phone'); openModal('registerModal'); }
+    function handleRegister(e) {
+      e.preventDefault(); var err = document.getElementById('regError'); err.classList.add('hidden');
+      var name = document.getElementById('regName').value.trim(), phone = (regMode === 'phone') ? normalizePhone(document.getElementById('regPhone').value) : '', email = (regMode === 'email') ? normalizeEmail(document.getElementById('regEmail').value) : '', p1 = document.getElementById('regPass').value, p2 = document.getElementById('regPassConfirm').value;
+      if (!name) { err.textContent = 'আপনার নাম লিখুন।'; return err.classList.remove('hidden'); }
+      if (regMode === 'phone' && !/^01[3-9]\d{8}$/.test(phone)) { err.textContent = 'সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন।'; return err.classList.remove('hidden'); }
+      if (regMode === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'সঠিক ইমেইল দিন।'; return err.classList.remove('hidden'); }
+      if (p1.length < 4) { err.textContent = 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।'; return err.classList.remove('hidden'); }
+      if (p1 !== p2) { err.textContent = 'দুটি পাসওয়ার্ড একরকম হয়নি!'; return err.classList.remove('hidden'); }
+      var users = getUsers();
+      for (var i = 0; i < users.length; i++) { if (phone && users[i].phone === phone) { err.textContent = 'এই নাম্বার দিয়ে আগেই অ্যাকাউন্ট খোলা আছে!'; return err.classList.remove('hidden'); } if (email && users[i].email === email) { err.textContent = 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে!'; return err.classList.remove('hidden'); } }
+      var newUser = { id: 'u_' + Date.now(), fullName: name, phone: phone, email: email, passwordHash: hashPassword(p1) };
+      users.push(newUser); saveUsers(users); closeModal('registerModal');
+      var savedId = email || phone; safeSet(REMEMBER_KEY, savedId); document.getElementById('rememberMe').checked = true; document.getElementById('loginIdentifier').value = savedId;
+      onIdentifierChange(); showLoginMessage('success', 'অ্যাকাউন্ট তৈরি হয়েছে! এখন পাসওয়ার্ড দিয়ে Login করুন।');
+      if (isFirebaseConfigured() && navigator.onLine) ensureFirebaseAuth(newUser, p1);
+    }
+
+    function openForgotModal() { document.getElementById('forgotError').classList.add('hidden'); document.getElementById('forgotSuccess').classList.add('hidden'); document.getElementById('forgotStep1').classList.remove('hidden'); document.getElementById('forgotStep2').classList.add('hidden'); document.getElementById('forgotIdentifier').value = document.getElementById('loginIdentifier').value.trim(); ['forgotOtpCode','forgotNewPass','forgotNewPassConfirm'].forEach(function (id) { document.getElementById(id).value = ''; }); openModal('forgotModal'); }
+    function sendForgotOtp() {
+      var err = document.getElementById('forgotError'), ok = document.getElementById('forgotSuccess'); err.classList.add('hidden'); ok.classList.add('hidden');
+      var id = document.getElementById('forgotIdentifier').value.trim(); if (!id) { err.textContent = 'ইমেইল বা মোবাইল নাম্বার দিন।'; return err.classList.remove('hidden'); }
+      var user = findUserByIdentifier(id); if (!user) { err.textContent = 'এই ইমেইল বা নাম্বারে কোনো অ্যাকাউন্ট নেই।'; return err.classList.remove('hidden'); }
+      var code = String(Math.floor(100000 + Math.random() * 900000)); otpState = { code: code, userId: user.id, expiresAt: Date.now() + 120000, purpose: 'forgot' };
+      showOtpToast(code, 'পাসওয়ার্ড রিসেট OTP'); ok.textContent = 'স্ক্রিনের উপরে ৬ ডিজিটের OTP পাঠানো হয়েছে।'; ok.classList.remove('hidden');
+      document.getElementById('forgotStep1').classList.add('hidden'); document.getElementById('forgotStep2').classList.remove('hidden');
+    }
+    function handleForgotReset(e) {
+      e.preventDefault(); var err = document.getElementById('forgotError'); err.classList.add('hidden');
+      var code = String(document.getElementById('forgotOtpCode').value || '').trim(), p1 = document.getElementById('forgotNewPass').value, p2 = document.getElementById('forgotNewPassConfirm').value;
+      if (!otpState || otpState.purpose !== 'forgot') { err.textContent = 'প্রথমে OTP পাঠান।'; return err.classList.remove('hidden'); }
+      if (Date.now() > otpState.expiresAt) { err.textContent = 'OTP মেয়াদ শেষ।'; return err.classList.remove('hidden'); }
+      if (code !== otpState.code) { err.textContent = 'ভুল OTP কোড!'; return err.classList.remove('hidden'); }
+      if (p1.length < 4) { err.textContent = 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।'; return err.classList.remove('hidden'); }
+      if (p1 !== p2) { err.textContent = 'দুটি পাসওয়ার্ড মিলছে না!'; return err.classList.remove('hidden'); }
+      var users = getUsers(); for (var i = 0; i < users.length; i++) if (users[i].id === otpState.userId) { users[i].passwordHash = hashPassword(p1); break; }
+      saveUsers(users); otpState = null; document.getElementById('otpToast').classList.add('hidden'); closeModal('forgotModal');
+      showLoginMessage('success', 'পাসওয়ার্ড পরিবর্তন হয়েছে! নতুন পাসওয়ার্ড দিয়ে লগইন করুন।');
+    }
+
+    function enterApp() {
+      document.getElementById('loginView').classList.add('hidden'); document.getElementById('appView').classList.remove('hidden'); applyTranslations();
+      document.getElementById('drawerUserLabel').textContent = currentUser.fullName + ' (' + (currentUser.phone || currentUser.email) + ')';
+      document.getElementById('setFullName').textContent = currentUser.fullName;
+      document.getElementById('setPhone').textContent = currentUser.phone || t('notGiven');
+      document.getElementById('setEmail').textContent = currentUser.email || t('notGiven');
+      switchTab('home'); renderAll();
+    }
+    function logoutUser() {
+      currentUser = null; safeRemove(SESSION_KEY);
+      var rem = safeGet(REMEMBER_KEY); if (!rem || rem === '__off__') document.getElementById('loginIdentifier').value = '';
+      document.getElementById('loginPassword').value = ''; onIdentifierChange();
+      document.getElementById('appView').classList.add('hidden'); document.getElementById('loginView').classList.remove('hidden'); showLoginMessage(null, '');
+    }
+    function toggleDrawer(open) { document.getElementById('drawerBackdrop').classList.toggle('hidden', !open); document.getElementById('sideDrawer').classList.toggle('hidden', !open); }
+    function switchTab(tab) {
+      document.getElementById('tabHome').classList.toggle('hidden', tab !== 'home'); document.getElementById('tabReport').classList.toggle('hidden', tab !== 'report'); document.getElementById('tabSettings').classList.toggle('hidden', tab !== 'settings');
+      var navs = document.querySelectorAll('.nav-item[data-tab]'); for (var i = 0; i < navs.length; i++) navs[i].classList.toggle('active', navs[i].getAttribute('data-tab') === tab);
+      if (tab === 'report') renderReport(); else if (tab === 'settings') renderSettings(); else renderDashboard();
+    }
+    function renderAll() { renderDashboard(); renderReport(); renderSettings(); if (!document.getElementById('yearlyHistoryModal').classList.contains('hidden')) renderYearlyHistory(); }
+
+    /* DASHBOARD & TX */
+    function renderDashboard() {
+      if (!currentUser) return;
+      var txs = getUserTxs(currentUser.id), month = currentMonthPrefix(), salarySum = 0, otherSum = 0, expSum = 0, catTotals = {}, catCounts = {};
+      EXPENSE_CATEGORIES.forEach(function (c) { catTotals[c.id] = 0; catCounts[c.id] = 0; });
+      txs.forEach(function (tx) {
+        if (String(tx.date || '').indexOf(month) !== 0) return;
+        var amt = Number(tx.amount) || 0;
+        if (tx.kind === 'salary') salarySum += amt; else if (tx.kind === 'other_income') otherSum += amt;
+        else if (tx.kind === 'expense') { expSum += amt; var cid = catTotals.hasOwnProperty(tx.categoryId) ? tx.categoryId : 'others'; catTotals[cid] += amt; catCounts[cid] += 1; }
+      });
+      var rem = (salarySum + otherSum) - expSum;
+      document.getElementById('valSalary').textContent = formatMoney(salarySum); document.getElementById('valExpense').textContent = formatMoney(expSum); document.getElementById('valOtherIncome').textContent = formatMoney(otherSum);
+      var remEl = document.getElementById('valRemaining'); remEl.textContent = formatMoney(rem); remEl.classList.toggle('negative', rem < 0);
+
+      var dotsSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+      document.getElementById('categoryGrid').innerHTML = EXPENSE_CATEGORIES.map(function (cat) {
+        return '<div class="category-card" style="border-left-color:' + cat.border + ';" onclick="openBoxModal(\'cat_' + cat.id + '\')">' +
+          '<div class="category-top"><div class="card-icon-wrap">' + cat.svg + '</div><div class="cat-name">' + escapeHtml(catName(cat)) + '</div><span class="dots-badge" style="background:' + cat.badgeBg + ';">' + dotsSvg + '</span></div>' +
+          '<div class="cat-amount expense">' + formatMoney(catTotals[cat.id]) + '</div><div class="cat-count">' + t('timesThisMonth', { n: catCounts[cat.id] }) + '</div></div>';
+      }).join('');
+
+      var loans = getUserLoans(currentUser.id), takenSum = 0, takenCnt = 0, givenSum = 0, givenCnt = 0;
+      loans.forEach(function (ln) { var amt = Number(ln.amount) || 0; if (ln.mode === 'taken') { takenSum += amt; takenCnt += 1; } else if (ln.mode === 'given') { givenSum += amt; givenCnt += 1; } });
+      document.getElementById('valDebtTaken').textContent = formatMoney(takenSum); document.getElementById('cntDebtTaken').textContent = t('totalLoans', { n: takenCnt });
+      document.getElementById('valDebtGiven').textContent = formatMoney(givenSum); document.getElementById('cntDebtGiven').textContent = t('totalLoans', { n: givenCnt });
+      updateSyncStatusIndicators();
+    }
+
+    function markLocalDataDirty() {
+      if (!currentUser) return;
+      var meta = getSyncMeta(currentUser.id); meta.pendingCount = (meta.pendingCount || 0) + 1; saveSyncMeta(currentUser.id, meta); updateSyncStatusIndicators();
+      if (meta.autoSync && isFirebaseConfigured() && navigator.onLine) syncWithCloud(false);
+    }
+
+    function openLoanModal(mode) { activeLoanMode = mode; document.getElementById('loanError').classList.add('hidden'); document.getElementById('loanPerson').value = ''; document.getElementById('loanAmount').value = ''; document.getElementById('loanNote').value = ''; document.getElementById('loanDate').value = todayISO(); renderLoanModalContent(); openModal('loanModal'); }
+    function renderLoanModalContent() {
+      if (!currentUser || !activeLoanMode) return;
+      var isTaken = (activeLoanMode === 'taken');
+      document.getElementById('loanModalTitle').textContent = isTaken ? t('loanTakenTitle') : t('loanGivenTitle');
+      document.getElementById('loanPersonLabel').textContent = isTaken ? t('loanTakenPerson') : t('loanGivenPerson');
+      document.getElementById('loanTotalLabel').textContent = isTaken ? t('loanTakenTotal') : t('loanGivenTotal');
+      var banner = document.getElementById('loanTotalBanner'); banner.style.background = isTaken ? '#fffbeb' : '#e0f2fe'; banner.style.borderColor = isTaken ? '#fde68a' : '#bae6fd'; banner.style.color = isTaken ? '#b45309' : '#0284c7';
+      var loans = getUserLoans(currentUser.id).filter(function (ln) { return ln.mode === activeLoanMode; }), total = 0;
+      loans.forEach(function (ln) { total += (Number(ln.amount) || 0); });
+      loans.sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0); });
+      document.getElementById('loanTotalAmt').textContent = formatMoney(total);
+      var listEl = document.getElementById('loanHistoryList');
+      if (!loans.length) { listEl.innerHTML = '<p style="text-align:center;color:#64748b;padding:14px 0;font-size:13px;">' + t('noBoxTx') + '</p>'; return; }
+      listEl.innerHTML = loans.map(function (it) {
+        return '<div class="tx-item"><div class="tx-info"><h4>' + escapeHtml(it.person) + '</h4><p>' + escapeHtml(it.date) + (it.note ? ' • ' + escapeHtml(it.note) : '') + '</p></div><div class="tx-right"><span class="tx-amt" style="color:' + (isTaken ? '#b45309' : '#0284c7') + ';">' + formatMoney(it.amount) + '</span><button type="button" class="btn-edit-tx" onclick="openEditLoanModal(\'' + it.id + '\')">' + t('editBtn') + '</button><button type="button" class="btn-del-tx" onclick="deleteLoan(\'' + it.id + '\')">' + t('delBtn') + '</button></div></div>';
+      }).join('');
+    }
+    function handleLoanAdd(e) {
+      e.preventDefault(); var err = document.getElementById('loanError'); err.classList.add('hidden');
+      var person = document.getElementById('loanPerson').value.trim(), amt = parseFloat(document.getElementById('loanAmount').value), note = document.getElementById('loanNote').value.trim(), date = document.getElementById('loanDate').value || todayISO();
+      if (!person || !amt || amt <= 0) { err.textContent = currentLang === 'en' ? 'Valid name and amount required.' : 'সঠিক নাম ও টাকার পরিমাণ লিখুন।'; return err.classList.remove('hidden'); }
+      var now = Date.now(), id = 'ln_' + now + '_' + Math.floor(Math.random()*999), loans = getUserLoans(currentUser.id);
+      loans.push({ id: id, syncId: id, mode: activeLoanMode, person: person, note: note, amount: amt, date: date, createdAt: now, updatedAt: now });
+      saveUserLoans(currentUser.id, loans); document.getElementById('loanPerson').value = ''; document.getElementById('loanAmount').value = ''; document.getElementById('loanNote').value = '';
+      renderLoanModalContent(); renderAll(); markLocalDataDirty(); showToast(t('toastSaved'));
+    }
+    function deleteLoan(loanId) {
+      if (!currentUser) return;
+      saveUserLoans(currentUser.id, getUserLoans(currentUser.id).filter(function (ln) { return ln.id !== loanId; }));
+      var del = getDeletedMap(currentUser.id); del[loanId] = Date.now(); saveDeletedMap(currentUser.id, del);
+      if (!document.getElementById('loanModal').classList.contains('hidden')) renderLoanModalContent();
+      renderAll(); markLocalDataDirty(); showToast(t('toastDeleted'));
+    }
+    function openEditLoanModal(loanId) {
+      if (!currentUser) return;
+      var ln = getUserLoans(currentUser.id).find(function (x) { return x.id === loanId; }); if (!ln) return;
+      document.getElementById('editLoanError').classList.add('hidden'); document.getElementById('editLoanId').value = ln.id;
+      document.getElementById('editLoanPerson').value = ln.person || ''; document.getElementById('editLoanAmount').value = ln.amount || ''; document.getElementById('editLoanNote').value = ln.note || ''; document.getElementById('editLoanDate').value = ln.date || todayISO();
+      openModal('editLoanModal');
+    }
+    function handleEditLoanSave(e) {
+      e.preventDefault(); var err = document.getElementById('editLoanError'); err.classList.add('hidden');
+      var id = document.getElementById('editLoanId').value, person = document.getElementById('editLoanPerson').value.trim(), amt = parseFloat(document.getElementById('editLoanAmount').value), note = document.getElementById('editLoanNote').value.trim(), date = document.getElementById('editLoanDate').value || todayISO();
+      if (!person || !amt || amt <= 0) { err.textContent = currentLang === 'en' ? 'Valid name and amount required.' : 'সঠিক নাম ও টাকার পরিমাণ দিন।'; return err.classList.remove('hidden'); }
+      var loans = getUserLoans(currentUser.id);
+      for (var i = 0; i < loans.length; i++) if (loans[i].id === id) { loans[i].person = person; loans[i].amount = amt; loans[i].note = note; loans[i].date = date; loans[i].updatedAt = Date.now(); break; }
+      saveUserLoans(currentUser.id, loans); closeModal('editLoanModal');
+      if (!document.getElementById('loanModal').classList.contains('hidden')) renderLoanModalContent();
+      renderAll(); markLocalDataDirty(); showToast(t('toastUpdated'));
+    }
+
+    function getBoxMeta(mode) {
+      if (mode === 'salary') return { title: t('modalSalaryTitle'), kind: 'salary', categoryId: null, isExpense: false };
+      if (mode === 'other_income') return { title: t('modalOtherTitle'), kind: 'other_income', categoryId: null, isExpense: false };
+      var cid = mode.replace('cat_', '');
+      for (var i = 0; i < EXPENSE_CATEGORIES.length; i++) if (EXPENSE_CATEGORIES[i].id === cid) return { title: EXPENSE_CATEGORIES[i].icon + ' ' + catName(EXPENSE_CATEGORIES[i]), kind: 'expense', categoryId: cid, isExpense: true };
+      return { title: t('expenseLbl'), kind: 'expense', categoryId: 'others', isExpense: true };
+    }
+    function openBoxModal(mode) { activeBoxMode = mode; document.getElementById('boxError').classList.add('hidden'); document.getElementById('boxAmount').value = ''; document.getElementById('boxNote').value = ''; document.getElementById('boxDate').value = todayISO(); renderBoxModalContent(); openModal('boxModal'); }
+    function renderBoxModalContent() {
+      if (!currentUser || !activeBoxMode) return;
+      var meta = getBoxMeta(activeBoxMode), txs = getUserTxs(currentUser.id), month = currentMonthPrefix(), filtered = [], total = 0;
+      document.getElementById('boxModalTitle').textContent = meta.title; document.getElementById('boxTotalBanner').classList.toggle('expense-banner', meta.isExpense);
+      txs.forEach(function (tx) { var m = (meta.kind === 'expense') ? (tx.kind === 'expense' && tx.categoryId === meta.categoryId) : (tx.kind === meta.kind); if (m) { filtered.push(tx); if (String(tx.date || '').indexOf(month) === 0) total += (Number(tx.amount) || 0); } });
+      filtered.sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0); });
+      document.getElementById('boxTotalAmt').textContent = formatMoney(total);
+      var listEl = document.getElementById('boxHistoryList');
+      if (!filtered.length) { listEl.innerHTML = '<p style="text-align:center;color:#64748b;padding:14px 0;font-size:13px;">' + t('noBoxTx') + '</p>'; return; }
+      listEl.innerHTML = filtered.map(function (it) {
+        return '<div class="tx-item"><div class="tx-info"><h4>' + escapeHtml(it.title || meta.title) + '</h4><p>' + escapeHtml(it.date) + '</p></div><div class="tx-right"><span class="tx-amt ' + (meta.isExpense ? 'expense' : 'income') + '">' + (meta.isExpense ? '- ' : '+ ') + formatMoney(it.amount) + '</span><button type="button" class="btn-edit-tx" onclick="openEditTxModal(\'' + it.id + '\')">' + t('editBtn') + '</button><button type="button" class="btn-del-tx" onclick="deleteTransaction(\'' + it.id + '\')">' + t('delBtn') + '</button></div></div>';
+      }).join('');
+    }
+    function handleBoxAdd(e) {
+      e.preventDefault(); var err = document.getElementById('boxError'); err.classList.add('hidden');
+      var amt = parseFloat(document.getElementById('boxAmount').value), note = document.getElementById('boxNote').value.trim(), date = document.getElementById('boxDate').value || todayISO();
+      if (!amt || amt <= 0) { err.textContent = currentLang === 'en' ? 'Enter a valid amount.' : 'সঠিক টাকার পরিমাণ লিখুন।'; return err.classList.remove('hidden'); }
+      var meta = getBoxMeta(activeBoxMode), def = meta.kind === 'salary' ? t('salaryLbl') : (meta.kind === 'other_income' ? t('otherLbl') : meta.title);
+      var now = Date.now(), id = 'tx_' + now + '_' + Math.floor(Math.random()*999), txs = getUserTxs(currentUser.id);
+      txs.push({ id: id, syncId: id, kind: meta.kind, categoryId: meta.categoryId, title: note || def, amount: amt, date: date, createdAt: now, updatedAt: now });
+      saveUserTxs(currentUser.id, txs); document.getElementById('boxAmount').value = ''; document.getElementById('boxNote').value = '';
+      renderBoxModalContent(); renderAll(); markLocalDataDirty(); showToast(t('toastSaved'));
+    }
+
+    function openQuickExpenseModal() {
+      document.getElementById('quickExpError').classList.add('hidden');
+      document.getElementById('quickExpCategory').innerHTML = EXPENSE_CATEGORIES.map(function (c) { return '<option value="' + c.id + '">' + c.icon + ' ' + catName(c) + '</option>'; }).join('');
+      document.getElementById('quickExpAmount').value = ''; document.getElementById('quickExpNote').value = ''; document.getElementById('quickExpDate').value = todayISO();
+      openModal('quickExpenseModal');
+    }
+    function handleQuickExpenseAdd(e) {
+      e.preventDefault(); var err = document.getElementById('quickExpError'); err.classList.add('hidden');
+      var catId = document.getElementById('quickExpCategory').value, amt = parseFloat(document.getElementById('quickExpAmount').value), note = document.getElementById('quickExpNote').value.trim(), date = document.getElementById('quickExpDate').value || todayISO();
+      if (!amt || amt <= 0) { err.textContent = currentLang === 'en' ? 'Enter valid amount.' : 'সঠিক টাকার পরিমাণ লিখুন।'; return err.classList.remove('hidden'); }
+      var cName = t('expenseLbl'); EXPENSE_CATEGORIES.forEach(function (c) { if (c.id === catId) cName = catName(c); });
+      var now = Date.now(), id = 'tx_' + now + '_' + Math.floor(Math.random()*999), txs = getUserTxs(currentUser.id);
+      txs.push({ id: id, syncId: id, kind: 'expense', categoryId: catId, title: note || cName, amount: amt, date: date, createdAt: now, updatedAt: now });
+      saveUserTxs(currentUser.id, txs); closeModal('quickExpenseModal'); renderAll(); markLocalDataDirty(); showToast(t('toastSaved'));
+    }
+
+    function openEditTxModal(txId) {
+      if (!currentUser) return;
+      var tx = getUserTxs(currentUser.id).find(function (x) { return x.id === txId; }); if (!tx) return;
+      document.getElementById('editTxError').classList.add('hidden'); document.getElementById('editTxId').value = tx.id; document.getElementById('editTxKind').value = tx.kind || 'expense';
+      document.getElementById('editTxCategory').innerHTML = EXPENSE_CATEGORIES.map(function (c) { return '<option value="' + c.id + '">' + c.icon + ' ' + catName(c) + '</option>'; }).join('');
+      document.getElementById('editTxCategory').value = tx.categoryId || 'others'; document.getElementById('editTxAmount').value = tx.amount || ''; document.getElementById('editTxNote').value = tx.title || ''; document.getElementById('editTxDate').value = tx.date || todayISO();
+      document.getElementById('editTxMetaInfo').textContent = 'ID: ' + tx.id + (tx.updatedAt ? ' • Updated: ' + new Date(tx.updatedAt).toLocaleString() : '');
+      onEditTxKindChange(); openModal('editTxModal');
+    }
+    function onEditTxKindChange() { document.getElementById('editTxCatGroup').classList.toggle('hidden', document.getElementById('editTxKind').value !== 'expense'); }
+    function handleEditTxSave(e) {
+      e.preventDefault(); var err = document.getElementById('editTxError'); err.classList.add('hidden');
+      var id = document.getElementById('editTxId').value, kind = document.getElementById('editTxKind').value, catId = (kind === 'expense') ? document.getElementById('editTxCategory').value : null;
+      var amt = parseFloat(document.getElementById('editTxAmount').value), note = document.getElementById('editTxNote').value.trim(), date = document.getElementById('editTxDate').value || todayISO();
+      if (!amt || amt <= 0) { err.textContent = currentLang === 'en' ? 'Enter valid amount.' : 'সঠিক টাকার পরিমাণ দিন।'; return err.classList.remove('hidden'); }
+      var txs = getUserTxs(currentUser.id);
+      for (var i = 0; i < txs.length; i++) if (txs[i].id === id) { txs[i].kind = kind; txs[i].categoryId = catId; txs[i].amount = amt; txs[i].title = note || txs[i].title; txs[i].date = date; txs[i].updatedAt = Date.now(); break; }
+      saveUserTxs(currentUser.id, txs); closeModal('editTxModal');
+      if (!document.getElementById('boxModal').classList.contains('hidden')) renderBoxModalContent();
+      renderAll(); markLocalDataDirty(); showToast(t('toastUpdated'));
+    }
+    function deleteTransaction(txId) {
+      if (!currentUser) return;
+      saveUserTxs(currentUser.id, getUserTxs(currentUser.id).filter(function (tx) { return tx.id !== txId; }));
+      var del = getDeletedMap(currentUser.id); del[txId] = Date.now(); saveDeletedMap(currentUser.id, del);
+      if (!document.getElementById('boxModal').classList.contains('hidden')) renderBoxModalContent();
+      renderAll(); markLocalDataDirty(); showToast(t('toastDeleted'));
+    }
+
+    function setReportFilter(f, btn) { reportFilter = f; var pills = document.querySelectorAll('#tabReport .filter-pill'); for (var i = 0; i < pills.length; i++) pills[i].classList.remove('active'); if (btn) btn.classList.add('active'); renderReport(); }
+    function renderReport() {
+      if (!currentUser) return;
+      var list = getUserTxs(currentUser.id).filter(function (tx) { if (reportFilter === 'income') return tx.kind !== 'expense'; if (reportFilter === 'expense') return tx.kind === 'expense'; return true; }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0); });
+      var el = document.getElementById('reportList');
+      if (!list.length) { el.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px 0;">' + t('noTx') + '</p>'; return; }
+      el.innerHTML = list.map(function (it) {
+        var isExp = it.kind === 'expense', lbl = it.kind === 'salary' ? t('salaryLbl') : (it.kind === 'other_income' ? t('otherLbl') : t('expenseLbl'));
+        if (isExp && it.categoryId) EXPENSE_CATEGORIES.forEach(function (c) { if (c.id === it.categoryId) lbl = catName(c); });
+        return '<div class="tx-item"><div class="tx-info"><h4>' + escapeHtml(it.title) + '</h4><p>' + escapeHtml(lbl) + ' • ' + escapeHtml(it.date) + '</p></div><div class="tx-right"><span class="tx-amt ' + (isExp ? 'expense' : 'income') + '">' + (isExp ? '- ' : '+ ') + formatMoney(it.amount) + '</span><button type="button" class="btn-edit-tx" onclick="openEditTxModal(\'' + it.id + '\')">' + t('editBtn') + '</button><button type="button" class="btn-del-tx" onclick="deleteTransaction(\'' + it.id + '\')">' + t('delBtn') + '</button></div></div>';
+      }).join('');
+    }
+
+    /* PREVIOUS YEAR HISTORY */
+    function openYearlyHistoryModal() {
+      if (!currentUser) return; yearlySelectedMonth = null;
+      var txs = getUserTxs(currentUser.id), currYr = new Date().getFullYear(), yearSet = { '2024': true, '2025': true, '2026': true };
+      yearSet[String(currYr)] = true; yearSet[String(currYr + 1)] = true;
+      txs.forEach(function (tx) { var yr = String(tx.date || '').slice(0, 4); if (/^\d{4}$/.test(yr)) yearSet[yr] = true; });
+      var years = Object.keys(yearSet).sort(function (a, b) { return Number(b) - Number(a); }), sel = document.getElementById('yearPickerSelect');
+      sel.innerHTML = years.map(function (y) { return '<option value="' + y + '">' + formatYearLocalized(y) + '</option>'; }).join('');
+      sel.value = String(currYr); setYearlyViewTab('months'); openModal('yearlyHistoryModal');
+    }
+    function onYearSelected() { yearlySelectedMonth = null; renderYearlyHistory(); }
+    function setYearlyViewTab(tab) { yearlyTab = tab; yearlySelectedMonth = null; document.getElementById('yhTabMonths').classList.toggle('active', tab === 'months'); document.getElementById('yhTabCats').classList.toggle('active', tab === 'cats'); renderYearlyHistory(); }
+    function renderYearlyHistory() {
+      if (!currentUser) return;
+      var yr = document.getElementById('yearPickerSelect').value || String(new Date().getFullYear());
+      var allTxs = getUserTxs(currentUser.id).filter(function (tx) { return String(tx.date || '').indexOf(yr + '-') === 0; });
+      var yrSalary = 0, yrOther = 0, yrExp = 0, catSum = {}, months = [];
+      for (var m = 0; m < 12; m++) months.push({ mIdx: m, salary: 0, other: 0, exp: 0, txs: [] });
+      EXPENSE_CATEGORIES.forEach(function (c) { catSum[c.id] = 0; });
+      allTxs.forEach(function (tx) {
+        var amt = Number(tx.amount) || 0, mNum = parseInt(String(tx.date || '').slice(5, 7), 10) - 1;
+        if (tx.kind === 'salary') { yrSalary += amt; if (months[mNum]) months[mNum].salary += amt; }
+        else if (tx.kind === 'other_income') { yrOther += amt; if (months[mNum]) months[mNum].other += amt; }
+        else if (tx.kind === 'expense') { yrExp += amt; var cid = catSum.hasOwnProperty(tx.categoryId) ? tx.categoryId : 'others'; catSum[cid] += amt; if (months[mNum]) months[mNum].exp += amt; }
+        if (months[mNum]) months[mNum].txs.push(tx);
+      });
+      var yrIncome = yrSalary + yrOther, yrRem = yrIncome - yrExp;
+      var summaryHtml = '<div class="year-summary-grid">' +
+        '<div class="year-stat-box"><div class="year-stat-lbl">' + t('yrIncome') + ' (' + formatYearLocalized(yr) + ')</div><div class="year-stat-val" style="color:#16a34a;">' + formatMoney(yrIncome) + '</div></div>' +
+        '<div class="year-stat-box"><div class="year-stat-lbl">' + t('yrExpense') + ' (' + formatYearLocalized(yr) + ')</div><div class="year-stat-val" style="color:#dc2626;">' + formatMoney(yrExp) + '</div></div>' +
+        '<div class="year-stat-box"><div class="year-stat-lbl">' + t('yrSalary') + ' / ' + t('yrOther') + '</div><div class="year-stat-val" style="font-size:13px;color:#0284c7;">' + formatMoney(yrSalary) + ' + ' + formatMoney(yrOther) + '</div></div>' +
+        '<div class="year-stat-box"><div class="year-stat-lbl">' + t('yrRemaining') + '</div><div class="year-stat-val" style="color:' + (yrRem < 0 ? '#dc2626' : '#16a34a') + ';">' + formatMoney(yrRem) + '</div></div></div>';
+      var box = document.getElementById('yearlyDynamicContent');
+      if (yearlySelectedMonth !== null) {
+        var md = months[yearlySelectedMonth], mList = md.txs.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+        var html = summaryHtml + '<button type="button" class="mini-action-btn" style="margin-bottom:10px;" onclick="yearlySelectedMonth=null; renderYearlyHistory();">' + t('backMonths') + '</button><div style="font-size:15px; font-weight:800; margin-bottom:8px;">' + getMonthName(md.mIdx) + ' ' + formatYearLocalized(yr) + ' • ' + t('yrRemaining') + ': ' + formatMoney((md.salary + md.other) - md.exp) + '</div>';
+        if (!mList.length) html += '<p style="text-align:center;color:#64748b;padding:18px 0;font-size:13px;">' + t('noTx') + '</p>';
+        else html += mList.map(function (it) {
+          var isExp = it.kind === 'expense', lbl = it.kind === 'salary' ? t('salaryLbl') : (it.kind === 'other_income' ? t('otherLbl') : t('expenseLbl'));
+          if (isExp && it.categoryId) EXPENSE_CATEGORIES.forEach(function (c) { if (c.id === it.categoryId) lbl = catName(c); });
+          return '<div class="tx-item"><div class="tx-info"><h4>' + escapeHtml(it.title) + '</h4><p>' + escapeHtml(lbl) + ' • ' + escapeHtml(it.date) + '</p></div><div class="tx-right"><span class="tx-amt ' + (isExp ? 'expense' : 'income') + '">' + (isExp ? '- ' : '+ ') + formatMoney(it.amount) + '</span><button type="button" class="btn-edit-tx" onclick="openEditTxModal(\'' + it.id + '\')">' + t('editBtn') + '</button><button type="button" class="btn-del-tx" onclick="deleteTransaction(\'' + it.id + '\')">' + t('delBtn') + '</button></div></div>';
+        }).join('');
+        box.innerHTML = html; return;
+      }
+      if (yearlyTab === 'cats') {
+        var cHtml = summaryHtml;
+        EXPENSE_CATEGORIES.forEach(function (c) { cHtml += '<div class="tx-item"><div class="tx-info"><h4>' + c.icon + ' ' + escapeHtml(catName(c)) + '</h4></div><div class="tx-right"><span class="tx-amt expense">' + formatMoney(catSum[c.id]) + '</span></div></div>'; });
+        box.innerHTML = cHtml; return;
+      }
+      var mHtml = summaryHtml + (!allTxs.length ? '<p style="text-align:center;color:#64748b;padding:12px 0;font-size:13px;">' + t('noYearTx') + '</p>' : '');
+      for (var idx = 11; idx >= 0; idx--) {
+        var mo = months[idx], mRem = (mo.salary + mo.other) - mo.exp;
+        mHtml += '<div class="month-card" onclick="yearlySelectedMonth=' + idx + '; renderYearlyHistory();"><div class="month-card-top"><span class="month-card-name">' + getMonthName(idx) + ' ' + formatYearLocalized(yr) + '</span><span style="font-size:12px; color:#64748b; font-weight:600;">' + t('txCount', { n: mo.txs.length }) + ' &gt;</span></div><div class="month-card-nums"><span style="color:#16a34a;">' + t('yrIncome') + ': ' + formatMoney(mo.salary + mo.other) + '</span><span style="color:#dc2626;">' + t('yrExpense') + ': ' + formatMoney(mo.exp) + '</span><span style="color:' + (mRem < 0 ? '#dc2626' : '#0284c7') + '; font-weight:700;">' + t('yrRemaining') + ': ' + formatMoney(mRem) + '</span></div></div>';
+      }
+      box.innerHTML = mHtml;
+    }
+
+    /* CLOUD SYNC, BACKUP & RESTORE */
+    function getFirebaseConfig() { try { var r = safeGet(FB_CFG_KEY); if (r) { var p = JSON.parse(r); if (p && p.apiKey && p.databaseURL) return p; } } catch (e) {} return DEFAULT_FIREBASE_CONFIG; }
+    function isFirebaseConfigured() { var c = getFirebaseConfig(); return !!(c && c.apiKey && c.apiKey.trim() && c.databaseURL && c.databaseURL.trim()); }
+    function getFbAuth(uid) { try { var r = safeGet('jh_fb_auth_' + uid); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+    function saveFbAuth(uid, auth) { safeSet('jh_fb_auth_' + uid, JSON.stringify(auth)); }
+    function toFirebaseEmail(u) { if (typeof u === 'string') { var s = u.trim(); return s.indexOf('@') > -1 ? normalizeEmail(s) : normalizePhone(s) + '@phone.josimhisab.app'; } return u.email ? normalizeEmail(u.email) : normalizePhone(u.phone) + '@phone.josimhisab.app'; }
+
+    async function ensureFirebaseAuth(user, password) {
+      var cfg = getFirebaseConfig(); if (!cfg.apiKey) return false;
+      var ex = getFbAuth(user.id);
+      if (ex && ex.refreshToken && ex.expiresAt && Date.now() < ex.expiresAt - 60000) return true;
+      if (ex && ex.refreshToken) {
+        try {
+          var rf = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(cfg.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(ex.refreshToken) });
+          var rd = await rf.json();
+          if (rf.ok && rd.id_token) { saveFbAuth(user.id, { localId: rd.user_id, idToken: rd.id_token, refreshToken: rd.refresh_token, email: ex.email, expiresAt: Date.now() + (Number(rd.expires_in) || 3600) * 1000 }); return true; }
+        } catch (e) {}
+      }
+      if (!password) return false;
+      var fbEmail = toFirebaseEmail(user);
+      try {
+        var res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(cfg.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: fbEmail, password: password, returnSecureToken: true }) });
+        var data = await res.json();
+        if (!res.ok) {
+          var su = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(cfg.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: fbEmail, password: password, returnSecureToken: true }) });
+          data = await su.json(); if (!su.ok || !data.idToken) return false;
+        }
+        saveFbAuth(user.id, { localId: data.localId, idToken: data.idToken, refreshToken: data.refreshToken, email: fbEmail, expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000 });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function tryCloudRestoreOnNewDevice(identifier, password) {
+      var cfg = getFirebaseConfig(); if (!cfg.apiKey || !cfg.databaseURL) return { ok: false };
+      var fbEmail = toFirebaseEmail(identifier);
+      try {
+        var res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(cfg.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: fbEmail, password: password, returnSecureToken: true }) });
+        var data = await res.json(); if (!res.ok || !data.idToken) return { ok: false };
+        var dbBase = cfg.databaseURL.replace(/\/+$/, ''), dbRes = await fetch(dbBase + '/users/' + encodeURIComponent(data.localId) + '.json?auth=' + encodeURIComponent(data.idToken));
+        var cloud = dbRes.ok ? await dbRes.json() : null, profile = (cloud && cloud.profile) ? cloud.profile : null;
+        var newUser = { id: (profile && profile.id) ? profile.id : ('u_' + Date.now()), fullName: (profile && profile.fullName) ? profile.fullName : identifier, phone: (profile && profile.phone) ? profile.phone : (identifier.indexOf('@') === -1 ? normalizePhone(identifier) : ''), email: (profile && profile.email) ? profile.email : (identifier.indexOf('@') > -1 ? normalizeEmail(identifier) : ''), passwordHash: hashPassword(password) };
+        var users = getUsers(); users.push(newUser); saveUsers(users);
+        saveFbAuth(newUser.id, { localId: data.localId, idToken: data.idToken, refreshToken: data.refreshToken, email: fbEmail, expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000 });
+        if (cloud) {
+          if (cloud.transactions) saveUserTxs(newUser.id, Object.keys(cloud.transactions).map(function (k) { return cloud.transactions[k]; }));
+          if (cloud.loans) saveUserLoans(newUser.id, Object.keys(cloud.loans).map(function (k) { return cloud.loans[k]; }));
+          if (cloud.deleted) saveDeletedMap(newUser.id, cloud.deleted);
+          saveSyncMeta(newUser.id, { autoSync: true, lastSyncedAt: Date.now(), pendingCount: 0 });
+        }
+        return { ok: true, user: newUser };
+      } catch (e) { return { ok: false }; }
+    }
+
+    function mergeCollectionById(localArr, cloudObj, mergedDeleted) {
+      var map = {};
+      localArr.forEach(function (item) { if (!item || !item.id || (mergedDeleted[item.id] || 0) >= (item.updatedAt || item.createdAt || 0)) return; map[item.id] = item; });
+      if (cloudObj && typeof cloudObj === 'object') {
+        Object.keys(cloudObj).forEach(function (k) {
+          var c = cloudObj[k]; if (!c || !c.id) return; var cu = c.updatedAt || c.createdAt || 0;
+          if ((mergedDeleted[c.id] || 0) >= cu) return;
+          if (!map[c.id] || cu > (map[c.id].updatedAt || map[c.id].createdAt || 0)) map[c.id] = c;
+        });
+      }
+      return { list: Object.keys(map).map(function (k) { return map[k]; }), map: map };
+    }
+
+    async function syncWithCloud(manual) {
+      if (!currentUser || isSyncingNow) return;
+      if (!isFirebaseConfigured()) { if (manual) { openBackupRestoreModal('cloud'); document.getElementById('firebaseConfigDetails').open = true; showToast(t('syncNoCfg')); } updateSyncStatusIndicators(); return; }
+      if (!navigator.onLine) { if (manual) showToast(currentLang === 'en' ? 'No internet! Saved offline.' : 'ইন্টারনেট নেই! অফলাইনে সংরক্ষিত আছে।'); updateSyncStatusIndicators(); return; }
+      var authOk = await ensureFirebaseAuth(currentUser, null);
+      if (!authOk && manual) { var pw = window.prompt(currentLang === 'en' ? 'Enter password to connect Cloud Backup:' : 'ক্লাউড ব্যাকআপ চালু করতে পাসওয়ার্ড দিন:'); if (pw) authOk = await ensureFirebaseAuth(currentUser, pw); }
+      if (!authOk) { if (manual) showToast(currentLang === 'en' ? 'Cloud login needed.' : 'ক্লাউড সিঙ্কের জন্য পাসওয়ার্ড যাচাই প্রয়োজন।'); return; }
+      isSyncingNow = true; updateSyncStatusIndicators();
+      var cfg = getFirebaseConfig(), fbAuth = getFbAuth(currentUser.id), dbBase = cfg.databaseURL.replace(/\/+$/, '');
+      try {
+        var url = dbBase + '/users/' + encodeURIComponent(fbAuth.localId) + '.json?auth=' + encodeURIComponent(fbAuth.idToken);
+        var res = await fetch(url), cloud = res.ok ? await res.json() : null;
+        var mergedDeleted = Object.assign({}, getDeletedMap(currentUser.id), (cloud && cloud.deleted) ? cloud.deleted : {});
+        var txMerge = mergeCollectionById(getUserTxs(currentUser.id), cloud && cloud.transactions, mergedDeleted);
+        var loanMerge = mergeCollectionById(getUserLoans(currentUser.id), cloud && cloud.loans, mergedDeleted);
+        saveUserTxs(currentUser.id, txMerge.list); saveUserLoans(currentUser.id, loanMerge.list); saveDeletedMap(currentUser.id, mergedDeleted);
+        var payload = { profile: { id: currentUser.id, fullName: currentUser.fullName, phone: currentUser.phone || '', email: currentUser.email || '' }, transactions: txMerge.map, loans: loanMerge.map, deleted: mergedDeleted, lastSyncedAt: Date.now() };
+        var putRes = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!putRes.ok) throw new Error('Failed');
+        var meta = getSyncMeta(currentUser.id); meta.lastSyncedAt = Date.now(); meta.pendingCount = 0; saveSyncMeta(currentUser.id, meta);
+        isSyncingNow = false; renderAll(); if (manual) showToast(t('syncSynced') + '!');
+        if (!document.getElementById('backupRestoreModal').classList.contains('hidden')) refreshBackupRestoreModal();
+      } catch (err) { isSyncingNow = false; updateSyncStatusIndicators(); if (manual) showToast(currentLang === 'en' ? 'Sync error! Check Firebase URL/Rules.' : 'সিঙ্ক ব্যর্থ! Firebase URL ও Rules দেখুন।'); }
+    }
+
+    async function restoreFromCloudPrompt() { await syncWithCloud(true); }
+    function saveFirebaseConfigFromUI() {
+      var k = document.getElementById('cfgFbApiKey').value.trim(), u = document.getElementById('cfgFbDbUrl').value.trim().replace(/\/+$/, '');
+      var err = document.getElementById('brErr'), ok = document.getElementById('brOk'); err.classList.add('hidden'); ok.classList.add('hidden');
+      if (!k || !u || u.indexOf('https://') !== 0) { err.textContent = currentLang === 'en' ? 'Enter valid API Key and https:// Database URL.' : 'সঠিক API Key এবং https:// Database URL দিন।'; return err.classList.remove('hidden'); }
+      safeSet(FB_CFG_KEY, JSON.stringify({ apiKey: k, databaseURL: u }));
+      ok.textContent = currentLang === 'en' ? 'Saved! Connecting...' : 'সেটিংস সেভ হয়েছে! সিঙ্ক হচ্ছে...'; ok.classList.remove('hidden'); refreshBackupRestoreModal(); syncWithCloud(true);
+    }
+    function openBackupRestoreModal(focus) {
+      document.getElementById('brErr').classList.add('hidden'); document.getElementById('brOk').classList.add('hidden');
+      var cfg = getFirebaseConfig(); document.getElementById('cfgFbApiKey').value = cfg.apiKey || ''; document.getElementById('cfgFbDbUrl').value = cfg.databaseURL || '';
+      if (focus === 'cloud' && !isFirebaseConfigured()) document.getElementById('firebaseConfigDetails').open = true;
+      refreshBackupRestoreModal(); openModal('backupRestoreModal');
+    }
+    function refreshBackupRestoreModal() {
+      if (!currentUser) return;
+      var meta = getSyncMeta(currentUser.id), txs = getUserTxs(currentUser.id), lns = getUserLoans(currentUser.id), banner = document.getElementById('brStatusBanner');
+      if (!isFirebaseConfigured()) banner.textContent = currentLang === 'en' ? '⚠️ Cloud Sync needs Firebase API Key & Database URL.' : '⚠️ ক্লাউড ব্যাকআপের জন্য নিচে Firebase API Key ও Database URL দিন। অফলাইন ব্যাকআপ এখনই কাজ করবে।';
+      else if (!navigator.onLine) banner.textContent = currentLang === 'en' ? '📴 Currently Offline. Saved locally.' : '📴 আপনি অফলাইনে আছেন। সব পরিবর্তন ফোনে সংরক্ষিত আছে।';
+      else banner.textContent = (currentLang === 'en' ? '✅ Online Ready • Last Sync: ' : '✅ অনলাইন প্রস্তুত • সর্বশেষ সিঙ্ক: ') + (meta.lastSyncedAt ? new Date(meta.lastSyncedAt).toLocaleString() : (currentLang === 'en' ? 'Never' : 'এখনো হয়নি'));
+      document.getElementById('localBackupStats').textContent = (currentLang === 'en' ? 'Stored Offline: ' : 'অফলাইনে সংরক্ষিত: ') + txs.length + ' tx, ' + lns.length + ' loans • Pending: ' + (meta.pendingCount || 0);
+    }
+    function exportLocalJsonBackup() {
+      if (!currentUser) return;
+      var payload = { app: 'JosimHisab', version: 3, exportedAt: Date.now(), user: { id: currentUser.id, fullName: currentUser.fullName, phone: currentUser.phone || '', email: currentUser.email || '' }, transactions: getUserTxs(currentUser.id), loans: getUserLoans(currentUser.id) };
+      var json = JSON.stringify(payload, null, 2), fname = 'josimhisab-backup-' + todayISO() + '.json';
+      try {
+        var blob = new Blob([json], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        showToast(currentLang === 'en' ? 'Backup downloaded!' : 'ব্যাকআপ ফাইল ডাউনলোড হয়েছে!');
+      } catch (e) { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(json); showToast(currentLang === 'en' ? 'Copied to clipboard!' : 'ক্লিপবোর্ডে কপি হয়েছে!'); } }
+    }
+    function handleImportJsonFile(ev) {
+      var file = ev.target.files && ev.target.files[0]; if (!file || !currentUser) return;
+      var err = document.getElementById('brErr'), ok = document.getElementById('brOk'); err.classList.add('hidden'); ok.classList.add('hidden');
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || '{}')); if (!Array.isArray(parsed.transactions)) throw new Error('Invalid');
+          var txMap = {}, lnMap = {};
+          getUserTxs(currentUser.id).forEach(function (x) { txMap[x.id] = x; });
+          parsed.transactions.forEach(function (x) { if (x && x.id && (!txMap[x.id] || (x.updatedAt || 0) >= (txMap[x.id].updatedAt || 0))) txMap[x.id] = x; });
+          getUserLoans(currentUser.id).forEach(function (x) { lnMap[x.id] = x; });
+          (parsed.loans || []).forEach(function (x) { if (x && x.id && (!lnMap[x.id] || (x.updatedAt || 0) >= (lnMap[x.id].updatedAt || 0))) lnMap[x.id] = x; });
+          saveUserTxs(currentUser.id, Object.keys(txMap).map(function (k) { return txMap[k]; }));
+          saveUserLoans(currentUser.id, Object.keys(lnMap).map(function (k) { return lnMap[k]; }));
+          renderAll(); refreshBackupRestoreModal(); markLocalDataDirty();
+          ok.textContent = currentLang === 'en' ? 'Backup restored without duplicates!' : 'ডুপ্লিকেট ছাড়াই ব্যাকআপ রিস্টোর সফল!'; ok.classList.remove('hidden');
+        } catch (e) { err.textContent = currentLang === 'en' ? 'Invalid backup file.' : 'সঠিক JosimHisab ব্যাকআপ ফাইল নয়!'; err.classList.remove('hidden'); }
+        ev.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+    function handleToggleAutoSync(enabled) { if (!currentUser) return; var meta = getSyncMeta(currentUser.id); meta.autoSync = !!enabled; saveSyncMeta(currentUser.id, meta); if (enabled && isFirebaseConfigured() && navigator.onLine) syncWithCloud(false); renderSettings(); }
+    function updateSyncStatusIndicators() {
+      if (!currentUser) return;
+      var meta = getSyncMeta(currentUser.id), dot = document.getElementById('homeSyncDot'), txt = document.getElementById('homeSyncText');
+      if (!dot || !txt) return; dot.className = 'sync-dot';
+      if (isSyncingNow) { dot.classList.add('pending'); txt.textContent = t('syncSyncing'); }
+      else if (!isFirebaseConfigured()) { txt.textContent = t('syncNoCfg'); }
+      else if (!navigator.onLine) { dot.classList.add('offline'); txt.textContent = t('syncOffline'); }
+      else if ((meta.pendingCount || 0) > 0) { dot.classList.add('pending'); txt.textContent = t('syncPending', { n: meta.pendingCount }); }
+      else { dot.classList.add('online'); txt.textContent = t('syncSynced'); }
+    }
+    function renderSettings() {
+      if (!currentUser) return;
+      var sec = getUserSecurity(currentUser.id), meta = getSyncMeta(currentUser.id), fb = getFbAuth(currentUser.id), txs = getUserTxs(currentUser.id), lns = getUserLoans(currentUser.id);
+      document.getElementById('toggleDarkMode').checked = isDarkMode;
+      document.getElementById('toggleBiometricLock').checked = !!(sec.biometricEnabled);
+      document.getElementById('toggleAutoSync').checked = !!(meta.autoSync);
+      document.getElementById('subSetFinger').textContent = sec.biometricEnabled ? t('subFingerOn') : (sec.pinEnabled ? t('subFingerPin') : t('subFingerOff'));
+      document.getElementById('setCloudUidBadge').textContent = (fb && fb.localId) ? 'Cloud Connected' : 'Local';
+      document.getElementById('subSetOnlineBackup').textContent = !isFirebaseConfigured() ? t('syncNoCfg') : (!navigator.onLine ? t('syncOffline') : (meta.lastSyncedAt ? (currentLang === 'en' ? 'Last: ' : 'সর্বশেষ: ') + new Date(meta.lastSyncedAt).toLocaleTimeString() : t('syncPending', { n: meta.pendingCount || 0 })));
+      var kb = Math.max(1, Math.round((JSON.stringify(txs).length + JSON.stringify(lns).length) / 1024));
+      document.getElementById('subSetOfflineStore').textContent = currentLang === 'en' ? (txs.length + ' tx • ' + lns.length + ' loans • ' + kb + ' KB') : (txs.length + ' টি লেনদেন • ' + lns.length + ' টি ধার • ' + kb + ' KB');
+      updateSyncStatusIndicators();
+    }
+
+    /* PASSWORD & RESET */
+    function openChangePasswordModal() { document.getElementById('cpError').classList.add('hidden'); document.getElementById('cpSuccess').classList.add('hidden'); ['cpOld','cpNew','cpConfirm'].forEach(function (id) { document.getElementById(id).value = ''; }); openModal('changePassModal'); }
+    function handleChangePassword(e) {
+      e.preventDefault(); var err = document.getElementById('cpError'), ok = document.getElementById('cpSuccess'); err.classList.add('hidden'); ok.classList.add('hidden');
+      var o = document.getElementById('cpOld').value, n1 = document.getElementById('cpNew').value, n2 = document.getElementById('cpConfirm').value;
+      if (currentUser.passwordHash !== hashPassword(o)) { err.textContent = 'বর্তমান পাসওয়ার্ড ভুল হয়েছে।'; return err.classList.remove('hidden'); }
+      if (n1.length < 4) { err.textContent = 'নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।'; return err.classList.remove('hidden'); }
+      if (n1 !== n2) { err.textContent = 'নতুন দুটি পাসওয়ার্ড মিলছে না।'; return err.classList.remove('hidden'); }
+      var users = getUsers(); for (var i = 0; i < users.length; i++) if (users[i].id === currentUser.id) { users[i].passwordHash = hashPassword(n1); currentUser = users[i]; break; }
+      saveUsers(users); ok.textContent = 'পাসওয়ার্ড পরিবর্তন হয়েছে!'; ok.classList.remove('hidden'); setTimeout(function () { closeModal('changePassModal'); }, 1000);
+    }
+    function openResetConfirmModal() { openModal('resetConfirmModal'); }
+    function confirmResetAllData() { if (!currentUser) return; saveUserTxs(currentUser.id, []); saveUserLoans(currentUser.id, []); saveDeletedMap(currentUser.id, {}); closeModal('resetConfirmModal'); renderAll(); switchTab('home'); markLocalDataDirty(); }
+
+    window.addEventListener('online', function () { updateSyncStatusIndicators(); if (currentUser && getSyncMeta(currentUser.id).autoSync && isFirebaseConfigured()) syncWithCloud(false); });
+    window.addEventListener('offline', updateSyncStatusIndicators);
+    var hiddenAt = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (currentUser && hiddenAt && (Date.now() - hiddenAt > 5000)) { var sec = getUserSecurity(currentUser.id); if (sec.pinEnabled || sec.biometricEnabled) showLockScreen(); }
+    });
+
+    (function initApp() {
+      runDatabaseMigration(); applyTheme(); applyTranslations();
+      var rem = safeGet(REMEMBER_KEY);
+      if (rem === '__off__') document.getElementById('rememberMe').checked = false;
+      else if (rem) { document.getElementById('loginIdentifier').value = rem; document.getElementById('rememberMe').checked = true; onIdentifierChange(); }
+      var activeSid = safeGet(SESSION_KEY);
+      if (activeSid) {
+        var found = getUsers().find(function (u) { return u.id === activeSid; });
+        if (found) { var sec = getUserSecurity(found.id); if (sec.pinEnabled || sec.biometricEnabled) { currentUser = found; enterApp(); showLockScreen(); return; } }
+        safeRemove(SESSION_KEY);
+      }
+    })();
+  </script>
+</body>
+</html>
