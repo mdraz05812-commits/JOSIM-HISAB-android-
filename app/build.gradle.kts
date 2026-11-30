@@ -3,6 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.0.21"
 }
 
+
+
+dependencies {
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.webkit:webkit:1.12.1")
+}
 android {
     namespace = "com.josim.hisab"
     compileSdk = 35
@@ -21,9 +27,4 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-}
-
-dependencies {
-    implementation("androidx.biometric:biometric:1.1.0")
-    implementation("androidx.webkit:webkit:1.12.1")
 }
